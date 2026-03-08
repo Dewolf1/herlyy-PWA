@@ -104,7 +104,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       id: 1,
-      text: "Hello! I'm Sakhi, your PCOS companion. I'm here to answer your questions about PCOS, provide personalized advice, and support you on your health journey. How can I help you today? 🌸",
+      text: "Hello! I'm Herlyy, your PCOS wellness companion. I'm here to answer your questions, provide personalized advice, and support you on your health journey. How can I help you today? 🌸",
       sender: 'ai',
       timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
     }

@@ -219,10 +219,10 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-secondary-foreground">AI Health Assistant</h3>
+                  <h3 className="font-bold text-secondary-foreground">Herlyy AI Assistant</h3>
                   <ChevronRight className="w-5 h-5 text-secondary-foreground/80" />
                 </div>
-                <p className="text-sm text-secondary-foreground/90 leading-relaxed">Get personalized health insights and recommendations powered by AI</p>
+                <p className="text-sm text-secondary-foreground/90 leading-relaxed">Get personalized health insights powered by AI</p>
                 <div className="flex items-center gap-2 mt-3">
                   <Sparkles className="w-4 h-4 text-secondary-foreground" />
                   <span className="text-xs font-medium text-secondary-foreground">Available 24/7</span>

@@ -14,7 +14,7 @@ const fallbackResponses: Record<string, string> = {
   weight: 'Weight management with PCOS: focus on consistent exercise, balanced meals, adequate sleep. 🌟',
   period: 'Period irregularity is common with PCOS. Tracking your cycle helps identify patterns.',
   mood: 'PCOS can affect mood due to hormonal imbalances. Practice yoga, meditation, and get adequate sleep. 🧘‍♀️',
-  default: "I understand your concern. I'm here to help with diet, exercise, symptoms, and support. What would you like to discuss? 🌸",
+  default: "I understand your concern. As your Herlyy companion, I'm here to help with diet, exercise, symptoms, and support. What would you like to discuss? 🌸",
 };
 
 export function AIChatScreen() {
@@ -29,7 +29,7 @@ export function AIChatScreen() {
   useEffect(() => {
     if (chatMessages.length === 0 && !hasShownWelcome) {
       setHasShownWelcome(true);
-      const timer = setTimeout(() => { addChatMessage({ text: "Namaste! 🌸 I'm Sakhi, your PCOS companion. How can I help you today?", sender: 'ai' }); }, 500);
+      const timer = setTimeout(() => { addChatMessage({ text: "Namaste! 🌸 I'm Herlyy AI, your PCOS wellness companion. How can I help you today?", sender: 'ai' }); }, 500);
       return () => clearTimeout(timer);
     }
   }, []);
@@ -55,7 +55,7 @@ export function AIChatScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-background via-muted to-background">
-      <TopBar title="Ask Sakhi AI" subtitle="Powered by AI ✨" rightContent={
+      <TopBar title="Ask Herlyy AI" subtitle="Powered by AI ✨" rightContent={
         <motion.div animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] }} transition={{ duration: 3, repeat: Infinity }}
           className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center"><span className="text-xl">✨</span></motion.div>
       } />
@@ -68,7 +68,7 @@ export function AIChatScreen() {
               {message.sender === 'ai' && (
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-6 h-6 rounded-full bg-gradient-to-br from-secondary to-accent flex items-center justify-center"><span className="text-xs">✨</span></div>
-                  <span className="text-xs text-muted-foreground">Sakhi</span>
+                  <span className="text-xs text-muted-foreground">Herlyy</span>
                 </div>
               )}
               <Card className={`p-4 rounded-3xl border shadow-sm ${message.sender === 'user' ? 'bg-primary text-primary-foreground border-none rounded-tr-md' : 'bg-card border-secondary/30 rounded-tl-md'}`}>
@@ -88,7 +88,7 @@ export function AIChatScreen() {
         ))}
         {isTyping && (
           <div className="flex justify-start"><div className="max-w-[80%]">
-            <div className="flex items-center gap-2 mb-2"><div className="w-6 h-6 rounded-full bg-gradient-to-br from-secondary to-accent flex items-center justify-center"><span className="text-xs">✨</span></div><span className="text-xs text-muted-foreground">Sakhi is thinking...</span></div>
+            <div className="flex items-center gap-2 mb-2"><div className="w-6 h-6 rounded-full bg-gradient-to-br from-secondary to-accent flex items-center justify-center"><span className="text-xs">✨</span></div><span className="text-xs text-muted-foreground">Herlyy is thinking...</span></div>
             <Card className="p-4 rounded-3xl border border-secondary/30 shadow-sm rounded-tl-md"><div className="flex gap-1">
               <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-pulse" /><div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-pulse" style={{ animationDelay: '150ms' }} /><div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-pulse" style={{ animationDelay: '300ms' }} />
             </div></Card></div></div>

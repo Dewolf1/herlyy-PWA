@@ -7,108 +7,91 @@
 
 :root {
   --font-size: 16px;
-
-  /* Herlyy PCOS App - Burgundy & Gold Palette Design System */
-  --deep-burgundy: #6B1C1C;
-  --dark-burgundy: #4A0E0E;
-  --rich-gold: #DAA520;
-  --warm-coral: #E07856;
-  --golden-yellow: #F4C430;
-  --cream-highlight: #F5DEB3;
-  --fresh-green: #4CAF7D;
-  --soft-orange: #E07856;
-  --cream: #FFF8F3;
-  --soft-cream: #FFF5ED;
-  --slate: #2D2D3A;
-  --warm-gray: #F5F1ED;
-
-  --background: #FFF8F3;
-  --foreground: #2D2D3A;
-  --card: #FFFFFF;
-  --card-foreground: #2D2D3A;
-  --popover: #FFFFFF;
-  --popover-foreground: #2D2D3A;
-  --primary: #6B1C1C;
-  --primary-foreground: #FFFFFF;
-  --secondary: #DAA520;
-  --secondary-foreground: #FFFFFF;
-  --muted: #F5F1ED;
-  --muted-foreground: #6B6B7B;
-  --accent: #E07856;
-  --accent-foreground: #FFFFFF;
-  --destructive: #4A0E0E;
-  --destructive-foreground: #ffffff;
-  --border: rgba(107, 28, 28, 0.15);
-  --input: transparent;
-  --input-background: #FFF5ED;
-  --switch-background: #DAA520;
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --ring: #6B1C1C;
-
-  --chart-1: #6B1C1C;
-  --chart-2: #DAA520;
-  --chart-3: #E07856;
-  --chart-4: #4CAF7D;
-  --chart-5: #F4C430;
-
-  --radius: 1.5rem;
-
-  --sidebar-background: #FFFFFF;
-  --sidebar-foreground: #2D2D3A;
-  --sidebar-primary: #6B1C1C;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #FFF8F3;
-  --sidebar-accent-foreground: #2D2D3A;
-  --sidebar-border: rgba(107, 28, 28, 0.15);
-  --sidebar-ring: #6B1C1C;
-}
-
-.dark {
-  --background: #1A1A1E;
-  --foreground: #F5DEB3;
-  --card: #2A2A2E;
-  --card-foreground: #F5DEB3;
-  --popover: #2A2A2E;
-  --popover-foreground: #F5DEB3;
-  --primary: #DAA520;
-  --primary-foreground: #1A1A1E;
-  --secondary: #E07856;
-  --secondary-foreground: #1A1A1E;
-  --muted: #2A2A2E;
-  --muted-foreground: #B8B8C0;
-  --accent: #E07856;
-  --accent-foreground: #1A1A1E;
-  --destructive: #E07856;
-  --destructive-foreground: #1A1A1E;
-  --border: rgba(218, 165, 32, 0.2);
-  --input: #2A2A2E;
-  --ring: #DAA520;
-
-  --chart-1: #DAA520;
-  --chart-2: #E07856;
-  --chart-3: #F4C430;
-  --chart-4: #4CAF7D;
-  --chart-5: #E07856;
-
-  --sidebar-background: #1A1A1E;
-  --sidebar-foreground: #F5DEB3;
-  --sidebar-primary: #DAA520;
-  --sidebar-primary-foreground: #1A1A1E;
-  --sidebar-accent: #2A2A2E;
-  --sidebar-accent-foreground: #F5DEB3;
-  --sidebar-border: rgba(218, 165, 32, 0.2);
-  --sidebar-ring: #DAA520;
 }
 
 @layer base {
+  :root {
+    /* Herlyy PCOS App - Burgundy & Gold Palette */
+    --background: 20 100% 97%;
+    --foreground: 245 17% 20%;
+    --card: 0 0% 100%;
+    --card-foreground: 245 17% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 245 17% 20%;
+    --primary: 0 57% 26%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 43 73% 49%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 30 18% 95%;
+    --muted-foreground: 245 7% 45%;
+    --accent: 16 68% 61%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 71% 17%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 57% 26% / 0.15;
+    --input: 20 100% 97%;
+    --ring: 0 57% 26%;
+    --radius: 1.5rem;
+
+    --chart-1: 0 57% 26%;
+    --chart-2: 43 73% 49%;
+    --chart-3: 16 68% 61%;
+    --chart-4: 152 44% 49%;
+    --chart-5: 48 90% 57%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 245 17% 20%;
+    --sidebar-primary: 0 57% 26%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 20 100% 97%;
+    --sidebar-accent-foreground: 245 17% 20%;
+    --sidebar-border: 0 57% 26% / 0.15;
+    --sidebar-ring: 0 57% 26%;
+  }
+
+  .dark {
+    --background: 240 7% 11%;
+    --foreground: 43 44% 82%;
+    --card: 240 5% 17%;
+    --card-foreground: 43 44% 82%;
+    --popover: 240 5% 17%;
+    --popover-foreground: 43 44% 82%;
+    --primary: 43 73% 49%;
+    --primary-foreground: 240 7% 11%;
+    --secondary: 16 68% 61%;
+    --secondary-foreground: 240 7% 11%;
+    --muted: 240 5% 17%;
+    --muted-foreground: 240 4% 74%;
+    --accent: 16 68% 61%;
+    --accent-foreground: 240 7% 11%;
+    --destructive: 16 68% 61%;
+    --destructive-foreground: 240 7% 11%;
+    --border: 43 73% 49% / 0.2;
+    --input: 240 5% 17%;
+    --ring: 43 73% 49%;
+
+    --chart-1: 43 73% 49%;
+    --chart-2: 16 68% 61%;
+    --chart-3: 48 90% 57%;
+    --chart-4: 152 44% 49%;
+    --chart-5: 16 68% 61%;
+
+    --sidebar-background: 240 7% 11%;
+    --sidebar-foreground: 43 44% 82%;
+    --sidebar-primary: 43 73% 49%;
+    --sidebar-primary-foreground: 240 7% 11%;
+    --sidebar-accent: 240 5% 17%;
+    --sidebar-accent-foreground: 43 44% 82%;
+    --sidebar-border: 43 73% 49% / 0.2;
+    --sidebar-ring: 43 73% 49%;
+  }
+
   * {
     @apply border-border;
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
+    @apply bg-background text-foreground;
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
@@ -126,91 +109,49 @@ html {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-@keyframes slideInRight {
-  from { opacity: 0; transform: translateX(20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
 @keyframes slideInBottom {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes scaleIn {
   from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: scale(1); }
 }
-
-@keyframes pulse-soft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-@keyframes shimmer {
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
-}
-
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
 }
-
 @keyframes glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(218, 165, 32, 0.3); }
-  50% { box-shadow: 0 0 30px rgba(218, 165, 32, 0.5); }
+  0%, 100% { box-shadow: 0 0 20px hsl(43 73% 49% / 0.3); }
+  50% { box-shadow: 0 0 30px hsl(43 73% 49% / 0.5); }
 }
-
-@keyframes bounce-subtle {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
 }
-
-@keyframes rotate-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 @keyframes gradient-shift {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
 }
-
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in { animation: fadeIn 0.5s ease-out; }
-.animate-slide-in-right { animation: slideInRight 0.4s ease-out; }
-.animate-slide-in-left { animation: slideInLeft 0.4s ease-out; }
 .animate-slide-in-bottom { animation: slideInBottom 0.5s ease-out; }
 .animate-scale-in { animation: scaleIn 0.4s ease-out; }
-.animate-pulse-soft { animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-glow { animation: glow 2s ease-in-out infinite; }
 .animate-shimmer {
   animation: shimmer 2s infinite;
   background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
   background-size: 1000px 100%;
 }
-.animate-float { animation: float 3s ease-in-out infinite; }
-.animate-glow { animation: glow 2s ease-in-out infinite; }
-.animate-bounce-subtle { animation: bounce-subtle 1s infinite; }
-.animate-rotate-slow { animation: rotate-slow 5s linear infinite; }
 .animate-gradient-shift { animation: gradient-shift 5s linear infinite; }
 .animate-slide-up { animation: slide-up 0.5s ease-out; }
 
-/* Custom Scrollbar - Hidden */
-::-webkit-scrollbar { width: 0px; height: 0px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: transparent; }
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
+/* Hidden scrollbar */
+::-webkit-scrollbar { width: 0; height: 0; }
+* { scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; }
