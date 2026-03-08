@@ -116,6 +116,7 @@ function AppContent() {
           {activeScreen === 'doctors' && <DoctorsScreen />}
           {activeScreen === 'community' && <CommunityScreen />}
           {activeScreen === 'lifestyle' && <LifestyleScreen onNavigate={handleNavigate} />}
+          {activeScreen === 'progress' && <ProgressChartsScreen />}
         </div>
         <BottomNav activeTab={activeScreen} onTabChange={(tab) => setActiveScreen(tab as AppScreen)} />
       </div>
