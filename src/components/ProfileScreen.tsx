@@ -128,6 +128,13 @@ export function ProfileScreen({ onLogout, onNavigate }: ProfileScreenProps) {
         <div>
           <h3 className="mb-4 text-foreground font-semibold">About</h3>
           <Card className="rounded-3xl border-none shadow-sm overflow-hidden divide-y divide-border">
+            <button onClick={() => onNavigate?.('tutorial')} className="w-full p-4 flex items-center justify-between hover:bg-muted/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center"><GraduationCap className="w-5 h-5 text-primary" /></div>
+                <div className="text-left"><p className="text-sm text-foreground">App Tutorial</p><p className="text-xs text-muted-foreground">Replay the feature walkthrough</p></div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </button>
             <button className="w-full p-4 flex items-center justify-between hover:bg-muted/50"><p className="text-sm text-foreground">Terms of Service</p><ChevronRight className="w-5 h-5 text-muted-foreground" /></button>
             <button className="w-full p-4 flex items-center justify-between hover:bg-muted/50"><p className="text-sm text-foreground">Privacy Policy</p><ChevronRight className="w-5 h-5 text-muted-foreground" /></button>
             <button className="w-full p-4 flex items-center justify-between hover:bg-muted/50"><p className="text-sm text-foreground">About Herlyy</p><ChevronRight className="w-5 h-5 text-muted-foreground" /></button>
