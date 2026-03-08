@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Progress } from './ui/progress';
 import {
   Footprints, Flame, Moon, Droplets, Apple, Dumbbell, Leaf, Music,
-  Plus, Minus, Check, X, Timer, Heart, Smile, Frown, Meh, 
+  Plus, Minus, Check, X, Timer, Heart, Smile, Frown, Meh, Calendar,
   Sun, Cloud, Zap, BookOpen, ChevronRight, Trophy, Star, Target
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useApp } from '../contexts/AppContext';
 
 interface HabitItem {
   id: string;
