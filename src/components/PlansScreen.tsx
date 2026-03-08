@@ -69,6 +69,22 @@ export function PlansScreen() {
             <TabsTrigger value="workout" className="rounded-xl">💪 Workout Plan</TabsTrigger>
           </TabsList>
           <TabsContent value="diet" className="mt-6 space-y-4">
+            {/* Personalized Diet Tips */}
+            {dietTips.length > 0 && (
+              <Card className="p-4 rounded-2xl border-0 shadow-sm bg-mint/10">
+                <div className="flex items-center gap-2 mb-2">
+                  <Leaf className="w-4 h-4 text-primary" />
+                  <h4 className="text-xs font-bold text-foreground">Personalized Tips</h4>
+                </div>
+                <div className="space-y-1.5">
+                  {dietTips.map((tip, i) => (
+                    <p key={i} className="text-[11px] text-muted-foreground">
+                      {tip.emoji} {tip.text}
+                    </p>
+                  ))}
+                </div>
+              </Card>
+            )}
             {dietPlan.map(dayPlan => (
               <Collapsible key={dayPlan.day} open={openDays.includes(dayPlan.day)} onOpenChange={() => toggleDay(dayPlan.day)}>
                 <Card className="rounded-3xl border-none shadow-sm overflow-hidden">
