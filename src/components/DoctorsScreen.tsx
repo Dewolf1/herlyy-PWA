@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Card } from './ui/card';
 import { TopBar } from './TopBar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Stethoscope, Heart, Baby, Thermometer, Activity, Brain, Pill, Phone, MapPin, Star, Clock, ChevronRight, Search, Filter, FileText, ShoppingCart, ClipboardList } from 'lucide-react';
+import { Stethoscope, Heart, Baby, Thermometer, Activity, Brain, Pill, Phone, MapPin, Star, Clock, ChevronRight, Search, Filter, FileText, ShoppingCart, ClipboardList, CalendarCheck, X } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { toast } from 'sonner';
