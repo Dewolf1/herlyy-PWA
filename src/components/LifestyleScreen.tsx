@@ -140,6 +140,13 @@ export function LifestyleScreen() {
         </motion.div>
       </div>
 
+      {/* Period Tracker Mini Widget */}
+      <div className="px-6 mb-5">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+          <PeriodMiniWidget cycleEntries={cycleEntries} avgCycleLength={stats.avgCycleLength} />
+        </motion.div>
+      </div>
+
       {/* Tabs */}
       <div className="px-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
