@@ -100,6 +100,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const latestAssessment = getLatestAssessment();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showNotifCenter, setShowNotifCenter] = useState(false);
 
   useEffect(() => {
     if (cycleEntries.length === 0 && weightEntries.length === 0) {
