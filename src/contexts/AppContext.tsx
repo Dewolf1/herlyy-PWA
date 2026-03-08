@@ -1,5 +1,16 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
+export interface HealthProfile {
+  lastPeriodDate?: string;
+  hasPCOS?: 'yes' | 'no' | 'not_sure';
+  cycleRegularity?: 'regular' | 'irregular' | 'very_irregular';
+  fertilityGoal?: 'trying' | 'not_trying' | 'not_sure';
+  weight?: number;
+  height?: number;
+  age?: number;
+  concerns?: string[];
+}
+
 export interface User {
   name: string;
   email: string;
