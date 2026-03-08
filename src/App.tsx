@@ -7,6 +7,7 @@ import { HomeScreen } from './components/HomeScreen';
 import { AssessmentScreen } from './components/AssessmentScreen';
 import { CycleTrackerScreen } from './components/CycleTrackerScreen';
 import { WeightTrackerScreen } from './components/WeightTrackerScreen';
+import { LifestyleScreen } from './components/LifestyleScreen';
 import { AIChatScreen } from './components/AIChatScreen';
 import { PlansScreen } from './components/PlansScreen';
 import { ReportsScreen } from './components/ReportsScreen';
