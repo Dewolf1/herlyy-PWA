@@ -326,8 +326,8 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             {[
               { icon: Apple, label: 'Diet Plan', screen: 'plans', bg: 'bg-primary/10', iconColor: 'text-foreground' },
               { icon: Dumbbell, label: 'Workout', screen: 'plans', bg: 'bg-primary/15', iconColor: 'text-primary' },
-              { icon: Leaf, label: 'Yoga', screen: 'plans', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
-              { icon: Music, label: 'Meditate', screen: 'plans', bg: 'bg-accent/15', iconColor: 'text-accent' },
+              { icon: Pill, label: 'Meds', screen: 'medications', bg: 'bg-accent/15', iconColor: 'text-accent' },
+              { icon: Music, label: 'Meditate', screen: 'plans', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
               { icon: Stethoscope, label: 'Doctors', screen: 'doctors', bg: 'bg-primary/10', iconColor: 'text-foreground' },
               { icon: BookOpen, label: 'Learn', screen: 'community', bg: 'bg-primary/15', iconColor: 'text-primary' },
               { icon: ShoppingBag, label: 'Shop', screen: 'doctors', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
