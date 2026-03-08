@@ -68,7 +68,7 @@ export function AIChatScreen() {
               {message.sender === 'ai' && (
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-6 h-6 rounded-full bg-gradient-to-br from-secondary to-accent flex items-center justify-center"><span className="text-xs">✨</span></div>
-                  <span className="text-xs text-muted-foreground">Sakhi</span>
+                  <span className="text-xs text-muted-foreground">Herlyy</span>
                 </div>
               )}
               <Card className={`p-4 rounded-3xl border shadow-sm ${message.sender === 'user' ? 'bg-primary text-primary-foreground border-none rounded-tr-md' : 'bg-card border-secondary/30 rounded-tl-md'}`}>
