@@ -213,23 +213,8 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         )}
       </div>
 
-      {/* Notifications dropdown */}
-      {showNotifications && (
-        <motion.div initial={{ opacity: 0, y: -10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="fixed top-24 right-6 w-80 max-w-[calc(100vw-3rem)] bg-card/95 backdrop-blur-xl border border-border rounded-3xl shadow-2xl z-50 p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lg text-foreground">Notifications</h3>
-            <button onClick={() => setShowNotifications(false)} className="text-muted-foreground hover:text-foreground">✕</button>
-          </div>
-          <div className="space-y-3">
-            <div className="p-4 bg-primary/15 rounded-2xl"><p className="text-sm font-medium text-foreground">🎉 New AI tip available!</p><p className="text-xs text-muted-foreground mt-1">2 minutes ago</p></div>
-            {nextPeriod && nextPeriod.daysUntil <= 5 && (
-              <div className="p-4 bg-accent/15 rounded-2xl"><p className="text-sm font-medium text-foreground">📅 Period expected in {nextPeriod.daysUntil} days</p><p className="text-xs text-muted-foreground mt-1">Today</p></div>
-            )}
-            <div className="p-4 bg-secondary/15 rounded-2xl"><p className="text-sm font-medium text-foreground">💪 Time for your workout!</p><p className="text-xs text-muted-foreground mt-1">1 hour ago</p></div>
-          </div>
-        </motion.div>
-      )}
+      {/* Notification Center */}
+      <NotificationCenter open={showNotifCenter} onClose={() => setShowNotifCenter(false)} />
 
       <div className="px-6 space-y-5">
         {/* Personalized Insight Banner */}
