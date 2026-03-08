@@ -19,6 +19,7 @@ const workoutPlan = [
 ];
 
 export function PlansScreen() {
+  const { healthProfile } = useApp();
   const [dietPlan, setDietPlan] = useState(() => generateDietPlan());
   const [openDays, setOpenDays] = useState<string[]>(['Monday']);
   const [isRegenerating, setIsRegenerating] = useState(false);
@@ -29,6 +30,27 @@ export function PlansScreen() {
     setIsRegenerating(true);
     setTimeout(() => { setDietPlan(generateDietPlan(new Date())); setIsRegenerating(false); toast.success('New diet plan generated! 🥗'); }, 1000);
   };
+
+  // Personalized diet tips based on health profile
+  const dietTips = useMemo(() => {
+    const tips: { emoji: string; text: string }[] = [];
+    if (healthProfile?.hasPCOS === 'yes') {
+      tips.push({ emoji: '🫘', text: 'Focus on low-GI foods to manage insulin resistance' });
+      tips.push({ emoji: '🥑', text: 'Include healthy fats like avocado, nuts & olive oil' });
+    }
+    if (healthProfile?.concerns?.includes('Weight Management')) {
+      tips.push({ emoji: '🍽️', text: 'Practice portion control — use smaller plates' });
+      tips.push({ emoji: '⏰', text: 'Try 14:10 intermittent fasting if doctor approves' });
+    }
+    if (healthProfile?.concerns?.includes('Hormonal Balance')) {
+      tips.push({ emoji: '🌿', text: 'Add flaxseeds & turmeric for hormone support' });
+    }
+    if (tips.length === 0) {
+      tips.push({ emoji: '🥗', text: 'Eat a rainbow — include 5 servings of fruits & veggies' });
+      tips.push({ emoji: '💧', text: 'Drink water 30 min before meals for better digestion' });
+    }
+    return tips;
+  }, [healthProfile]);
 
   return (
     <div className="pb-24">
