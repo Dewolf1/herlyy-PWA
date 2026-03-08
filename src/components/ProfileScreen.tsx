@@ -12,9 +12,9 @@ import { Button } from './ui/button';
 type Language = 'en' | 'hi';
 const getLanguageName = (l: Language) => l === 'en' ? 'English' : 'हिंदी (Hindi)';
 
-interface ProfileScreenProps { onLogout: () => void; }
+interface ProfileScreenProps { onLogout: () => void; onNavigate?: (screen: string) => void; }
 
-export function ProfileScreen({ onLogout }: ProfileScreenProps) {
+export function ProfileScreen({ onLogout, onNavigate }: ProfileScreenProps) {
   const { user, settings, updateSettings, getStats, cycleEntries, weightEntries, chatMessages } = useApp();
   const stats = getStats();
   const [languageDialogOpen, setLanguageDialogOpen] = useState(false);
