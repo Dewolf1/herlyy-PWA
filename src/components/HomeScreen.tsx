@@ -252,7 +252,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 gap-3">
           {[
-            { icon: Heart, label: 'Risk Score', value: latestAssessment ? latestAssessment.riskLevel.charAt(0).toUpperCase() + latestAssessment.riskLevel.slice(1) : 'Not Assessed', sub: latestAssessment ? `${Math.round(latestAssessment.percentage)}% risk` : 'Take assessment', screen: 'assessment', bg: 'bg-primary/15', iconColor: 'text-primary' },
+            { icon: Heart, label: 'Risk Score', value: latestAssessment ? latestAssessment.riskLevel.charAt(0).toUpperCase() + latestAssessment.riskLevel.slice(1) : 'Not Assessed', sub: latestAssessment ? `${Math.round(latestAssessment.percentage)}% risk` : 'Take assessment', screen: 'assessment', bg: 'bg-primary/15', iconColor: 'text-primary', tutorialId: 'risk-score' },
             { icon: Activity, label: 'Cycle Length', value: `${stats.avgCycleLength || '—'} days`, sub: 'Average cycle', screen: 'tracker', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
             { icon: TrendingUp, label: 'Weight', value: `${healthProfile?.weight || stats.currentWeight || '—'} kg`, sub: healthProfile?.height ? `Height: ${healthProfile.height}cm` : 'Track weight', screen: 'weight', bg: 'bg-primary/10', iconColor: 'text-foreground' },
             { icon: Smile, label: "Today's Mood", value: todayMood === 'Not logged' ? '😊' : todayMood, sub: todayMood === 'Not logged' ? 'Log your mood' : 'Feeling good', screen: 'tracker', bg: 'bg-accent/15', iconColor: 'text-accent' },
