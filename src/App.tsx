@@ -25,11 +25,12 @@ type AppFlow = 'splash' | 'onboarding' | 'auth' | 'questionnaire' | 'app';
 type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle';
 
 function AppContent() {
-  const { isAuthenticated, setUser, user } = useApp();
+  const { isAuthenticated, setUser, user, setHealthProfile } = useApp();
   const [flow, setFlow] = useState<AppFlow>('splash');
   const [activeScreen, setActiveScreen] = useState<AppScreen>('home');
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
+  const [isNewSignup, setIsNewSignup] = useState(false);
 
   useEffect(() => {
     const seen = localStorage.getItem('sakhi_onboarding_seen');
@@ -41,20 +42,44 @@ function AppContent() {
   }, [flow, hasSeenOnboarding]);
 
   useEffect(() => {
-    if (isAuthenticated && flow !== 'app') {
+    if (isAuthenticated && flow !== 'app' && flow !== 'questionnaire') {
       const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
       if (!hasShownWelcome) {
         setShowWelcome(true);
         sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
       }
-      setFlow('app');
+      // If new signup and hasn't filled questionnaire, show it
+      const filledQuestionnaire = localStorage.getItem('sakhi_questionnaire_done');
+      if (isNewSignup && !filledQuestionnaire) {
+        setFlow('questionnaire');
+      } else {
+        setFlow('app');
+      }
     }
-  }, [isAuthenticated, flow]);
+  }, [isAuthenticated, flow, isNewSignup]);
 
   const handleOnboardingComplete = () => {
     localStorage.setItem('sakhi_onboarding_seen', 'true');
     setHasSeenOnboarding(true);
     setFlow('auth');
+  };
+
+  const handleAuthComplete = (newSignup?: boolean) => {
+    if (newSignup) {
+      setIsNewSignup(true);
+    }
+    setFlow(newSignup ? 'questionnaire' : 'app');
+  };
+
+  const handleQuestionnaireComplete = (profile: any) => {
+    setHealthProfile(profile);
+    localStorage.setItem('sakhi_questionnaire_done', 'true');
+    setFlow('app');
+  };
+
+  const handleQuestionnaireSkip = () => {
+    localStorage.setItem('sakhi_questionnaire_done', 'true');
+    setFlow('app');
   };
 
   const handleLogout = () => {
@@ -68,7 +93,8 @@ function AppContent() {
 
   if (flow === 'splash') return <SplashScreen onComplete={() => setFlow('onboarding')} />;
   if (flow === 'onboarding') return <OnboardingScreen onComplete={handleOnboardingComplete} />;
-  if (flow === 'auth') return <AuthScreen onComplete={() => setFlow('app')} />;
+  if (flow === 'auth') return <AuthScreen onComplete={handleAuthComplete} />;
+  if (flow === 'questionnaire') return <HealthQuestionnaireScreen onComplete={handleQuestionnaireComplete} onSkip={handleQuestionnaireSkip} />;
   if (showWelcome && user) return <WelcomeScreen userName={user.name} onComplete={() => setShowWelcome(false)} />;
 
   return (
