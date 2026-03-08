@@ -74,15 +74,18 @@ export function DoctorsScreen() {
       <div className="px-5 space-y-5">
         {/* Tabs for sub-sections */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-3 h-12 bg-muted/50 rounded-2xl p-1">
-            <TabsTrigger value="doctors" className="rounded-xl text-xs font-medium">
-              <Stethoscope className="w-3.5 h-3.5 mr-1.5" />Doctors
+          <TabsList className="w-full grid grid-cols-4 h-12 bg-muted/50 rounded-2xl p-1">
+            <TabsTrigger value="doctors" className="rounded-xl text-[10px] font-medium">
+              <Stethoscope className="w-3 h-3 mr-1" />Doctors
             </TabsTrigger>
-            <TabsTrigger value="prescriptions" className="rounded-xl text-xs font-medium">
-              <ClipboardList className="w-3.5 h-3.5 mr-1.5" />Rx
+            <TabsTrigger value="appointments" className="rounded-xl text-[10px] font-medium">
+              <CalendarCheck className="w-3 h-3 mr-1" />Bookings
             </TabsTrigger>
-            <TabsTrigger value="medicines" className="rounded-xl text-xs font-medium">
-              <ShoppingCart className="w-3.5 h-3.5 mr-1.5" />Buy Meds
+            <TabsTrigger value="prescriptions" className="rounded-xl text-[10px] font-medium">
+              <ClipboardList className="w-3 h-3 mr-1" />Rx
+            </TabsTrigger>
+            <TabsTrigger value="medicines" className="rounded-xl text-[10px] font-medium">
+              <ShoppingCart className="w-3 h-3 mr-1" />Meds
             </TabsTrigger>
           </TabsList>
 
