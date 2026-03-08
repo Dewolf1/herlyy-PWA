@@ -50,10 +50,13 @@ export function DoctorsScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('doctors');
 
+  const [selectedState, setSelectedState] = useState('All States');
+
   const filteredDoctors = mockDoctors.filter(d => {
     const matchSpecialty = !selectedSpecialty || d.specialtyId === selectedSpecialty;
     const matchSearch = !searchQuery || d.name.toLowerCase().includes(searchQuery.toLowerCase()) || d.specialty.toLowerCase().includes(searchQuery.toLowerCase()) || d.location.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchSpecialty && matchSearch;
+    const matchState = selectedState === 'All States' || d.state === selectedState;
+    return matchSpecialty && matchSearch && matchState;
   });
 
   return (
