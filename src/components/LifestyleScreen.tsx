@@ -122,7 +122,7 @@ function PeriodMiniWidget({ cycleEntries, avgCycleLength, onTap }: { cycleEntrie
   );
 }
 
-export function LifestyleScreen() {
+export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) => void }) {
   const { cycleEntries, getStats } = useApp();
   const stats = getStats();
   const [activeTab, setActiveTab] = useState('overview');
