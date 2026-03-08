@@ -113,6 +113,7 @@ export function DoctorsScreen() {
             )}
 
             {/* Doctor Cards */}
+            <h3 className="font-bold text-foreground">🩺 Doctors Near You</h3>
             <div className="space-y-4">
               <AnimatePresence>
                 {filteredDoctors.map((doctor, i) => (
