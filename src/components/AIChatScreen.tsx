@@ -55,7 +55,7 @@ export function AIChatScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-background via-muted to-background">
-      <TopBar title="Ask Sakhi AI" subtitle="Powered by AI ✨" rightContent={
+      <TopBar title="Ask Herlyy AI" subtitle="Powered by AI ✨" rightContent={
         <motion.div animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] }} transition={{ duration: 3, repeat: Infinity }}
           className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center"><span className="text-xl">✨</span></motion.div>
       } />
