@@ -243,6 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       assessments, saveAssessment, getLatestAssessment,
       settings, updateSettings,
       subscriptionTier, setSubscriptionTier,
+      healthProfile, setHealthProfile,
       getStats,
     }}>
       {children}
