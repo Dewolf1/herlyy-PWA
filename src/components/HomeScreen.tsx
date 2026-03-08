@@ -228,7 +228,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         <motion.div data-tutorial="daily-trackers" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}><DailyTrackers /></motion.div>
 
         {/* Cycle Card */}
-        <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, type: "spring" }}
+        <motion.div data-tutorial="cycle-card" initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, type: "spring" }}
           whileTap={{ scale: 0.98 }} className="cursor-pointer" onClick={() => onNavigate('tracker')}>
           <Card className="p-5 bg-gradient-to-br from-secondary to-secondary/80 text-secondary-foreground border-0 shadow-xl overflow-hidden relative rounded-3xl">
             <div className="absolute top-0 right-0 w-28 h-28 bg-secondary-foreground/10 rounded-full -translate-y-14 translate-x-14" />
