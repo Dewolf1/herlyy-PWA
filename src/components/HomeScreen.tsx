@@ -18,8 +18,83 @@ interface HomeScreenProps {
   onNavigate: (screen: string) => void;
 }
 
+function getPersonalizedTips(healthProfile: any) {
+  const tips: { emoji: string; title: string; desc: string }[] = [];
+  if (healthProfile?.hasPCOS === 'yes') {
+    tips.push({ emoji: '🫘', title: 'Inositol Power', desc: 'Myo-inositol may help regulate insulin & ovulation' });
+    tips.push({ emoji: '🏋️', title: 'Strength Training', desc: 'Resistance exercise helps with insulin resistance' });
+  }
+  if (healthProfile?.hasPCOS === 'not_sure') {
+    tips.push({ emoji: '🩺', title: 'Get Checked', desc: 'Book a doctor to confirm PCOS diagnosis' });
+  }
+  if (healthProfile?.concerns?.includes('Weight Management')) {
+    tips.push({ emoji: '🥗', title: 'Low GI Foods', desc: 'Choose whole grains, legumes & fiber-rich meals' });
+  }
+  if (healthProfile?.concerns?.includes('Acne & Skin')) {
+    tips.push({ emoji: '✨', title: 'Skin Care Tip', desc: 'Zinc & spearmint tea may help hormonal acne' });
+  }
+  if (healthProfile?.concerns?.includes('Hair Loss')) {
+    tips.push({ emoji: '💇', title: 'Hair Health', desc: 'Iron, biotin & omega-3 support hair growth' });
+  }
+  if (healthProfile?.concerns?.includes('Mood & Anxiety')) {
+    tips.push({ emoji: '🧘', title: 'Mindfulness', desc: '10 min meditation reduces cortisol levels' });
+  }
+  if (healthProfile?.concerns?.includes('Fatigue')) {
+    tips.push({ emoji: '⚡', title: 'Energy Boost', desc: 'Check vitamin D & B12 levels with your doctor' });
+  }
+  if (healthProfile?.concerns?.includes('Hormonal Balance')) {
+    tips.push({ emoji: '🌿', title: 'Herbal Support', desc: 'Ashwagandha & shatavari may balance hormones' });
+  }
+  if (healthProfile?.fertilityGoal === 'trying') {
+    tips.push({ emoji: '🌡️', title: 'Track Ovulation', desc: 'Monitor BBT & cervical mucus for fertile days' });
+  }
+  if (healthProfile?.cycleRegularity === 'very_irregular') {
+    tips.push({ emoji: '📅', title: 'Regulate Cycles', desc: 'Consistent sleep & exercise help regulate periods' });
+  }
+  if (tips.length < 3) {
+    tips.push({ emoji: '🥗', title: 'Anti-inflammatory Foods', desc: 'Add turmeric & leafy greens' });
+    tips.push({ emoji: '💤', title: 'Sleep Hygiene', desc: 'Consistent 10pm bedtime' });
+    tips.push({ emoji: '💧', title: 'Stay Hydrated', desc: 'Drink 8+ glasses of water daily' });
+  }
+  return tips.slice(0, 5);
+}
+
+function PersonalizedInsight({ healthProfile, onNavigate }: { healthProfile: any; onNavigate: (s: string) => void }) {
+  if (!healthProfile || Object.keys(healthProfile).length === 0) return null;
+  let message = '', emoji = '💡', action = '', screen = 'lifestyle';
+  if (healthProfile.hasPCOS === 'yes' && healthProfile.concerns?.includes('Weight Management')) {
+    message = 'PCOS + weight management: Try a low-GI diet with 30 min walks daily';
+    emoji = '🎯'; action = 'View Diet Plans'; screen = 'plans';
+  } else if (healthProfile.fertilityGoal === 'trying') {
+    message = 'Track your ovulation window for best conception chances';
+    emoji = '🌸'; action = 'Track Cycle'; screen = 'tracker';
+  } else if (healthProfile.cycleRegularity === 'very_irregular') {
+    message = 'Irregular cycles? Consistent lifestyle habits can help regulate';
+    emoji = '📋'; action = 'See Lifestyle Tips'; screen = 'lifestyle';
+  } else if (healthProfile.hasPCOS === 'yes') {
+    message = 'Managing PCOS: Focus on anti-inflammatory foods & regular exercise';
+    emoji = '💪'; action = 'Explore Plans'; screen = 'plans';
+  } else { return null; }
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}
+      whileTap={{ scale: 0.98 }} className="cursor-pointer" onClick={() => onNavigate(screen)}>
+      <Card className="p-4 bg-gradient-to-r from-primary/15 via-accent/10 to-secondary/15 border-0 rounded-2xl">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-lg flex-shrink-0">{emoji}</div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-bold text-foreground mb-0.5">For You</p>
+            <p className="text-xs text-muted-foreground leading-relaxed">{message}</p>
+            <p className="text-[10px] font-semibold text-primary mt-1.5">{action} →</p>
+          </div>
+        </div>
+      </Card>
+    </motion.div>
+  );
+}
+
 export function HomeScreen({ onNavigate }: HomeScreenProps) {
-  const { user, cycleEntries, weightEntries, getStats, getLatestAssessment, settings } = useApp();
+  const { user, cycleEntries, weightEntries, getStats, getLatestAssessment, settings, healthProfile } = useApp();
   const stats = getStats();
   const latestAssessment = getLatestAssessment();
   const [showNotifications, setShowNotifications] = useState(false);
@@ -71,8 +146,16 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       const daysUntil = Math.floor((nextDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
       return { date: nextDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), daysUntil };
     }
+    if (healthProfile?.lastPeriodDate) {
+      const lastDate = new Date(healthProfile.lastPeriodDate);
+      const cycleLen = stats.avgCycleLength || 28;
+      const nextDate = new Date(lastDate);
+      nextDate.setDate(nextDate.getDate() + cycleLen);
+      const daysUntil = Math.floor((nextDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+      return { date: nextDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), daysUntil };
+    }
     return null;
-  }, [lastPeriod, stats.avgCycleLength]);
+  }, [lastPeriod, stats.avgCycleLength, healthProfile]);
 
   const greeting = () => {
     const hour = new Date().getHours();
@@ -80,6 +163,19 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
     if (hour < 17) return 'Good Afternoon';
     return 'Good Evening';
   };
+
+  const personalizedTips = useMemo(() => getPersonalizedTips(healthProfile), [healthProfile]);
+
+  const bmi = useMemo(() => {
+    const w = healthProfile?.weight || stats.currentWeight;
+    const h = healthProfile?.height;
+    if (w && h) {
+      const val = w / ((h / 100) ** 2);
+      const category = val < 18.5 ? 'Underweight' : val < 25 ? 'Normal' : val < 30 ? 'Overweight' : 'Obese';
+      return { value: val.toFixed(1), category };
+    }
+    return null;
+  }, [healthProfile, stats.currentWeight]);
 
   return (
     <div className="pb-32 min-h-screen bg-background">
@@ -125,13 +221,38 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           </div>
           <div className="space-y-3">
             <div className="p-4 bg-primary/15 rounded-2xl"><p className="text-sm font-medium text-foreground">🎉 New AI tip available!</p><p className="text-xs text-muted-foreground mt-1">2 minutes ago</p></div>
-            <div className="p-4 bg-accent/15 rounded-2xl"><p className="text-sm font-medium text-foreground">📅 Period expected in 3 days</p><p className="text-xs text-muted-foreground mt-1">Today</p></div>
-            <div className="p-4 bg-mint/15 rounded-2xl"><p className="text-sm font-medium text-foreground">💪 Time for your workout!</p><p className="text-xs text-muted-foreground mt-1">1 hour ago</p></div>
+            {nextPeriod && nextPeriod.daysUntil <= 5 && (
+              <div className="p-4 bg-accent/15 rounded-2xl"><p className="text-sm font-medium text-foreground">📅 Period expected in {nextPeriod.daysUntil} days</p><p className="text-xs text-muted-foreground mt-1">Today</p></div>
+            )}
+            <div className="p-4 bg-secondary/15 rounded-2xl"><p className="text-sm font-medium text-foreground">💪 Time for your workout!</p><p className="text-xs text-muted-foreground mt-1">1 hour ago</p></div>
           </div>
         </motion.div>
       )}
 
       <div className="px-6 space-y-5">
+        {/* Personalized Insight Banner */}
+        <PersonalizedInsight healthProfile={healthProfile} onNavigate={onNavigate} />
+
+        {/* BMI Card */}
+        {bmi && (
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.29 }}>
+            <Card className="p-4 border-0 shadow-md rounded-2xl flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-secondary/15 flex items-center justify-center">
+                <Activity className="w-6 h-6 text-secondary" />
+              </div>
+              <div className="flex-1">
+                <p className="text-xs text-muted-foreground font-medium">Your BMI</p>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xl font-bold text-foreground">{bmi.value}</span>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                    bmi.category === 'Normal' ? 'bg-secondary/15 text-secondary' : 'bg-accent/15 text-accent-foreground'
+                  }`}>{bmi.category}</span>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+        )}
+
         {/* Streak & Health Score */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}><StreakTracker /></motion.div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}><HealthScoreWidget /></motion.div>
@@ -165,8 +286,8 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         <div className="grid grid-cols-2 gap-3">
           {[
             { icon: Heart, label: 'Risk Score', value: latestAssessment ? latestAssessment.riskLevel.charAt(0).toUpperCase() + latestAssessment.riskLevel.slice(1) : 'Not Assessed', sub: latestAssessment ? `${Math.round(latestAssessment.percentage)}% risk` : 'Take assessment', screen: 'assessment', bg: 'bg-primary/15', iconColor: 'text-primary' },
-            { icon: Activity, label: 'Cycle Length', value: `${stats.avgCycleLength || '—'} days`, sub: 'Average cycle', screen: 'tracker', bg: 'bg-lavender/20', iconColor: 'text-secondary' },
-            { icon: TrendingUp, label: 'Weight', value: `${stats.currentWeight || '—'} kg`, sub: 'Track weight', screen: 'weight', bg: 'bg-mint/20', iconColor: 'text-foreground' },
+            { icon: Activity, label: 'Cycle Length', value: `${stats.avgCycleLength || '—'} days`, sub: 'Average cycle', screen: 'tracker', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
+            { icon: TrendingUp, label: 'Weight', value: `${healthProfile?.weight || stats.currentWeight || '—'} kg`, sub: healthProfile?.height ? `Height: ${healthProfile.height}cm` : 'Track weight', screen: 'weight', bg: 'bg-primary/10', iconColor: 'text-foreground' },
             { icon: Smile, label: "Today's Mood", value: todayMood === 'Not logged' ? '😊' : todayMood, sub: todayMood === 'Not logged' ? 'Log your mood' : 'Feeling good', screen: 'tracker', bg: 'bg-accent/15', iconColor: 'text-accent' },
           ].map((item, i) => (
             <motion.div key={item.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
@@ -199,7 +320,9 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                   <h3 className="font-bold text-primary-foreground text-sm">Herlyy AI Assistant</h3>
                   <ChevronRight className="w-4 h-4 text-primary-foreground/80" />
                 </div>
-                <p className="text-xs text-primary-foreground/90 leading-relaxed">Personalized health insights powered by AI</p>
+                <p className="text-xs text-primary-foreground/90 leading-relaxed">
+                  {healthProfile?.hasPCOS === 'yes' ? 'Ask me anything about managing your PCOS' : 'Personalized health insights powered by AI'}
+                </p>
                 <div className="flex items-center gap-1.5 mt-2">
                   <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
                   <span className="text-[10px] font-medium text-primary-foreground">Available 24/7</span>
@@ -214,13 +337,13 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           <h3 className="font-bold text-foreground mb-3 text-sm">Lifestyle & Wellness</h3>
           <div className="grid grid-cols-4 gap-2.5">
             {[
-              { icon: Apple, label: 'Diet Plan', screen: 'plans', bg: 'bg-mint/25', iconColor: 'text-foreground' },
+              { icon: Apple, label: 'Diet Plan', screen: 'plans', bg: 'bg-primary/10', iconColor: 'text-foreground' },
               { icon: Dumbbell, label: 'Workout', screen: 'plans', bg: 'bg-primary/15', iconColor: 'text-primary' },
-              { icon: Leaf, label: 'Yoga', screen: 'plans', bg: 'bg-lavender/20', iconColor: 'text-secondary' },
+              { icon: Leaf, label: 'Yoga', screen: 'plans', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
               { icon: Music, label: 'Meditate', screen: 'plans', bg: 'bg-accent/15', iconColor: 'text-accent' },
-              { icon: Stethoscope, label: 'Doctors', screen: 'doctors', bg: 'bg-mint/20', iconColor: 'text-foreground' },
+              { icon: Stethoscope, label: 'Doctors', screen: 'doctors', bg: 'bg-primary/10', iconColor: 'text-foreground' },
               { icon: BookOpen, label: 'Learn', screen: 'community', bg: 'bg-primary/15', iconColor: 'text-primary' },
-              { icon: ShoppingBag, label: 'Shop', screen: 'doctors', bg: 'bg-lavender/20', iconColor: 'text-secondary' },
+              { icon: ShoppingBag, label: 'Shop', screen: 'doctors', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
               { icon: TrendingUp, label: 'Reports', screen: 'reports', bg: 'bg-accent/15', iconColor: 'text-accent' },
             ].map((action) => (
               <motion.button key={action.label} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.92 }}
@@ -235,15 +358,13 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           </div>
         </motion.div>
 
-        {/* Quick Tips */}
+        {/* Personalized Tips */}
         <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
-          <h3 className="font-bold text-foreground mb-3 text-sm">Quick Tips</h3>
+          <h3 className="font-bold text-foreground mb-3 text-sm">
+            {healthProfile && Object.keys(healthProfile).length > 0 ? '✨ Tips For You' : 'Quick Tips'}
+          </h3>
           <div className="flex gap-3 overflow-x-auto pb-2">
-            {[
-              { emoji: '🥗', title: 'Anti-inflammatory Foods', desc: 'Add turmeric & leafy greens' },
-              { emoji: '🧘', title: 'Stress Management', desc: '10 min daily meditation' },
-              { emoji: '💤', title: 'Sleep Hygiene', desc: 'Consistent 10pm bedtime' },
-            ].map((tip, i) => (
+            {personalizedTips.map((tip, i) => (
               <Card key={i} className="p-4 border-0 shadow-sm rounded-2xl min-w-[160px] flex-shrink-0">
                 <span className="text-2xl">{tip.emoji}</span>
                 <p className="text-xs font-bold text-foreground mt-2">{tip.title}</p>
@@ -275,12 +396,13 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                   <div>
                     <h3 className="text-lg font-bold text-foreground">{user?.name || 'User'}</h3>
                     <p className="text-sm text-muted-foreground">{user?.email || 'user@herlyy.com'}</p>
+                    {healthProfile?.hasPCOS === 'yes' && <span className="text-[10px] bg-primary/15 text-primary font-semibold px-2 py-0.5 rounded-full mt-1 inline-block">PCOS Warrior 💪</span>}
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 mb-5">
                   <Card className="p-3 bg-primary/10 border-0 text-center rounded-2xl"><Calendar className="w-4 h-4 text-primary mx-auto mb-1" /><p className="text-lg font-bold text-foreground">{cycleEntries.length}</p><p className="text-[10px] text-muted-foreground">Days</p></Card>
-                  <Card className="p-3 bg-mint/20 border-0 text-center rounded-2xl"><TrendingUp className="w-4 h-4 text-foreground mx-auto mb-1" /><p className="text-lg font-bold text-foreground">{weightEntries.length}</p><p className="text-[10px] text-muted-foreground">Weights</p></Card>
-                  <Card className="p-3 bg-lavender/20 border-0 text-center rounded-2xl"><Heart className="w-4 h-4 text-secondary mx-auto mb-1" /><p className="text-lg font-bold text-foreground">{stats.avgCycleLength || 0}</p><p className="text-[10px] text-muted-foreground">Avg Cycle</p></Card>
+                  <Card className="p-3 bg-secondary/10 border-0 text-center rounded-2xl"><TrendingUp className="w-4 h-4 text-secondary mx-auto mb-1" /><p className="text-lg font-bold text-foreground">{weightEntries.length}</p><p className="text-[10px] text-muted-foreground">Weights</p></Card>
+                  <Card className="p-3 bg-accent/10 border-0 text-center rounded-2xl"><Heart className="w-4 h-4 text-accent mx-auto mb-1" /><p className="text-lg font-bold text-foreground">{stats.avgCycleLength || 0}</p><p className="text-[10px] text-muted-foreground">Avg Cycle</p></Card>
                 </div>
                 <div className="space-y-2">
                   {[
@@ -289,20 +411,13 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
                   ].map(item => (
                     <motion.div key={item.label} whileTap={{ scale: 0.98 }}
                       onClick={() => { setShowProfileModal(false); onNavigate(item.screen); }}
-                      className="flex items-center justify-between p-3.5 bg-card rounded-2xl shadow-sm cursor-pointer">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center"><item.icon className="w-4 h-4 text-primary" /></div>
-                        <div><p className="text-sm font-medium text-foreground">{item.label}</p><p className="text-[10px] text-muted-foreground">{item.sub}</p></div>
-                      </div>
+                      className="flex items-center gap-3 p-3 rounded-2xl bg-muted/50 cursor-pointer">
+                      <item.icon className="w-5 h-5 text-foreground" />
+                      <div className="flex-1"><p className="text-sm font-medium text-foreground">{item.label}</p><p className="text-[10px] text-muted-foreground">{item.sub}</p></div>
                       <ChevronRight className="w-4 h-4 text-muted-foreground" />
                     </motion.div>
                   ))}
                 </div>
-                <motion.button whileTap={{ scale: 0.95 }}
-                  onClick={() => { setShowProfileModal(false); onNavigate('profile'); }}
-                  className="w-full mt-4 py-3 rounded-2xl bg-secondary text-secondary-foreground font-medium flex items-center justify-center gap-2 shadow-md text-sm">
-                  <span>View Full Profile</span><ChevronRight className="w-4 h-4" />
-                </motion.button>
               </div>
             </motion.div>
           </>

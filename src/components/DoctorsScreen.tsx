@@ -7,6 +7,7 @@ import { Stethoscope, Heart, Baby, Thermometer, Activity, Brain, Pill, Phone, Ma
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { toast } from 'sonner';
+import { BookingModal } from './BookingModal';
 
 const specialties = [
   { id: 'pcos', name: 'PCOS Specialists', icon: Heart, iconBg: 'bg-primary/10', iconColor: 'text-primary', description: 'Expert care for PCOS' },
@@ -51,6 +52,7 @@ export function DoctorsScreen() {
   const [activeTab, setActiveTab] = useState('doctors');
 
   const [selectedState, setSelectedState] = useState('All States');
+  const [bookingDoctor, setBookingDoctor] = useState<typeof mockDoctors[0] | null>(null);
 
   const filteredDoctors = mockDoctors.filter(d => {
     const matchSpecialty = !selectedSpecialty || d.specialtyId === selectedSpecialty;
@@ -179,7 +181,7 @@ export function DoctorsScreen() {
                           </div>
                         </div>
                       </div>
-                      <Button className="w-full mt-3 rounded-xl h-10" onClick={() => toast.success(`Booking with ${doctor.name}...`)}>
+                      <Button className="w-full mt-3 rounded-xl h-10" onClick={() => setBookingDoctor(doctor)}>
                         <Phone className="w-4 h-4 mr-2" />Book Consultation
                       </Button>
                     </Card>
@@ -267,6 +269,7 @@ export function DoctorsScreen() {
           </TabsContent>
         </Tabs>
       </div>
+      {bookingDoctor && <BookingModal doctor={bookingDoctor} onClose={() => setBookingDoctor(null)} />}
     </div>
   );
 }

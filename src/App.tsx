@@ -16,13 +16,14 @@ import { SubscriptionScreen } from './components/SubscriptionScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { DoctorsScreen } from './components/DoctorsScreen';
 import { CommunityScreen } from './components/CommunityScreen';
+import { ProgressChartsScreen } from './components/ProgressChartsScreen';
 import { BottomNav } from './components/BottomNav';
 import { AppProvider, useApp } from './contexts/AppContext';
 import { Toaster } from '@/components/ui/sonner';
 import './styles/globals.css';
 
 type AppFlow = 'splash' | 'onboarding' | 'auth' | 'questionnaire' | 'app';
-type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle';
+type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle' | 'progress';
 
 function AppContent() {
   const { isAuthenticated, setUser, user, setHealthProfile } = useApp();
@@ -115,6 +116,7 @@ function AppContent() {
           {activeScreen === 'doctors' && <DoctorsScreen />}
           {activeScreen === 'community' && <CommunityScreen />}
           {activeScreen === 'lifestyle' && <LifestyleScreen onNavigate={handleNavigate} />}
+          {activeScreen === 'progress' && <ProgressChartsScreen />}
         </div>
         <BottomNav activeTab={activeScreen} onTabChange={(tab) => setActiveScreen(tab as AppScreen)} />
       </div>
