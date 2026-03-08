@@ -14,7 +14,7 @@ const fallbackResponses: Record<string, string> = {
   weight: 'Weight management with PCOS: focus on consistent exercise, balanced meals, adequate sleep. 🌟',
   period: 'Period irregularity is common with PCOS. Tracking your cycle helps identify patterns.',
   mood: 'PCOS can affect mood due to hormonal imbalances. Practice yoga, meditation, and get adequate sleep. 🧘‍♀️',
-  default: "I understand your concern. I'm here to help with diet, exercise, symptoms, and support. What would you like to discuss? 🌸",
+  default: "I understand your concern. As your Herlyy companion, I'm here to help with diet, exercise, symptoms, and support. What would you like to discuss? 🌸",
 };
 
 export function AIChatScreen() {
