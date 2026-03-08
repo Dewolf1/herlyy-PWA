@@ -207,6 +207,81 @@ export function DoctorsScreen() {
             </div>
           </TabsContent>
 
+          {/* APPOINTMENTS TAB */}
+          <TabsContent value="appointments" className="mt-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-foreground">Your Appointments</h3>
+              <span className="text-xs text-muted-foreground">{mockAppointments.filter(a => a.status === 'upcoming').length} upcoming</span>
+            </div>
+
+            {/* Upcoming */}
+            {mockAppointments.filter(a => a.status === 'upcoming').length > 0 && (
+              <div className="space-y-3">
+                <p className="text-xs font-semibold text-primary">📅 Upcoming</p>
+                {mockAppointments.filter(a => a.status === 'upcoming').map(apt => (
+                  <Card key={apt.id} className="p-4 bg-card border-0 shadow-md rounded-2xl">
+                    <div className="flex items-start gap-3">
+                      <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-2xl">👩‍⚕️</div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-bold text-foreground text-sm">{apt.doctor}</h4>
+                        <p className="text-xs text-muted-foreground">{apt.specialty}</p>
+                        <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1"><CalendarCheck className="w-3 h-3" />{apt.date}</span>
+                          <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{apt.time}</span>
+                        </div>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-xs text-muted-foreground">{apt.type}</span>
+                          <span className="text-sm font-bold text-primary">{apt.fee}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 mt-3">
+                      <Button variant="outline" size="sm" className="flex-1 rounded-xl" onClick={() => toast.info('Reschedule coming soon')}>Reschedule</Button>
+                      <Button size="sm" className="flex-1 rounded-xl" onClick={() => toast.success('Joining call...')}>
+                        <Phone className="w-3.5 h-3.5 mr-1" />Join
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {/* Completed */}
+            {mockAppointments.filter(a => a.status === 'completed').length > 0 && (
+              <div className="space-y-3">
+                <p className="text-xs font-semibold text-muted-foreground">✅ Completed</p>
+                {mockAppointments.filter(a => a.status === 'completed').map(apt => (
+                  <Card key={apt.id} className="p-4 bg-card border-0 shadow-sm rounded-2xl opacity-80">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-xl">👩‍⚕️</div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-foreground text-sm">{apt.doctor}</h4>
+                        <p className="text-xs text-muted-foreground">{apt.specialty}</p>
+                        <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                          <span>{apt.date} · {apt.time}</span>
+                          <span>{apt.type}</span>
+                        </div>
+                      </div>
+                      <span className="text-[10px] px-2 py-1 rounded-full bg-secondary/10 text-secondary font-medium">Done</span>
+                    </div>
+                    <Button variant="outline" size="sm" className="w-full mt-3 rounded-xl" onClick={() => toast.info('Booking again...')}>
+                      Book Again
+                    </Button>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {mockAppointments.length === 0 && (
+              <div className="text-center py-12">
+                <CalendarCheck className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
+                <h3 className="font-bold text-foreground mb-2">No appointments yet</h3>
+                <p className="text-sm text-muted-foreground">Book a doctor to see your appointments here</p>
+                <Button className="mt-4 rounded-xl" onClick={() => setActiveTab('doctors')}>Find a Doctor</Button>
+              </div>
+            )}
+          </TabsContent>
+
           {/* PRESCRIPTIONS TAB */}
           <TabsContent value="prescriptions" className="mt-5 space-y-4">
             <h3 className="font-bold text-foreground">Your Prescriptions</h3>
