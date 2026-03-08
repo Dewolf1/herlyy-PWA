@@ -8,7 +8,7 @@ import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 import { Heart, Sparkles, Eye, EyeOff } from 'lucide-react';
 
-interface AuthScreenProps { onComplete: () => void; }
+interface AuthScreenProps { onComplete: (isNewSignup?: boolean) => void; }
 type AuthView = 'login' | 'signup' | 'forgot';
 
 export function AuthScreen({ onComplete }: AuthScreenProps) {
