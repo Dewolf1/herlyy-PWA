@@ -112,6 +112,7 @@ function AppContent() {
           {activeScreen === 'ai' && <AIChatScreen />}
           {activeScreen === 'plans' && <PlansScreen />}
           {activeScreen === 'reports' && <ReportsScreen />}
+          {activeScreen === 'medications' && <MedicationScreen />}
           {activeScreen === 'subscription' && <SubscriptionScreen />}
           {activeScreen === 'profile' && <ProfileScreen onLogout={handleLogout} />}
           {activeScreen === 'doctors' && <DoctorsScreen />}
