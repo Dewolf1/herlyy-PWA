@@ -81,11 +81,19 @@ export function AppTutorial({ onComplete }: AppTutorialProps) {
   const step = tutorialSteps[currentStep];
   const isLast = currentStep === tutorialSteps.length - 1;
 
+  const [mounted, setMounted] = useState(false);
+
+  // Delay mount to let home screen render
+  useEffect(() => {
+    const timer = setTimeout(() => setMounted(true), 800);
+    return () => clearTimeout(timer);
+  }, []);
+
   const findAndScrollToElement = useCallback(() => {
+    if (!mounted) return;
     const el = document.querySelector(step.selector);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      // Wait for scroll to finish
       setTimeout(() => {
         const rect = el.getBoundingClientRect();
         setTargetRect(rect);
@@ -93,14 +101,22 @@ export function AppTutorial({ onComplete }: AppTutorialProps) {
     } else {
       setTargetRect(null);
     }
-  }, [step.selector]);
+  }, [step.selector, mounted]);
 
   useEffect(() => {
-    findAndScrollToElement();
+    if (!mounted) return;
+    // Retry a few times in case elements are still animating in
+    const retries = [0, 300, 800];
+    const timers = retries.map(delay =>
+      setTimeout(() => findAndScrollToElement(), delay)
+    );
     const handleResize = () => findAndScrollToElement();
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [currentStep, findAndScrollToElement]);
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [currentStep, findAndScrollToElement, mounted]);
 
   const goNext = () => {
     if (isLast) { onComplete(); return; }
