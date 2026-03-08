@@ -95,6 +95,8 @@ interface AppContextType {
   updateSettings: (settings: Partial<AppSettings>) => void;
   subscriptionTier: 'free' | 'pro' | 'premium';
   setSubscriptionTier: (tier: 'free' | 'pro' | 'premium') => void;
+  healthProfile: HealthProfile;
+  setHealthProfile: (profile: HealthProfile) => void;
   getStats: () => {
     daysTracked: number;
     totalChats: number;
