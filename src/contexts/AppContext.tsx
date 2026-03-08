@@ -156,9 +156,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const data = { user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier };
+    const data = { user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier]);
+  }, [user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile]);
 
   useEffect(() => {
     if (settings.darkMode) {
