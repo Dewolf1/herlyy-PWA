@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap');
 
 @tailwind base;
@@ -11,79 +11,88 @@
 
 @layer base {
   :root {
-    /* Herlyy PCOS App - Burgundy & Gold Palette */
-    --background: 20 100% 97%;
-    --foreground: 245 17% 20%;
-    --card: 0 0% 100%;
-    --card-foreground: 245 17% 20%;
+    /* Herlyy PCOS App – Pink & Plum Palette */
+    --background: 340 100% 98%;         /* #FFF5F7 Cream White */
+    --foreground: 300 38% 12%;           /* #2D132C Dark Purple */
+    --card: 340 67% 94%;                 /* #FDE2E8 Light Pink */
+    --card-foreground: 300 38% 12%;      /* #2D132C */
     --popover: 0 0% 100%;
-    --popover-foreground: 245 17% 20%;
-    --primary: 0 57% 26%;
+    --popover-foreground: 300 38% 12%;
+    --primary: 340 90% 76%;              /* #F48FB1 Soft Pink */
     --primary-foreground: 0 0% 100%;
-    --secondary: 43 73% 49%;
+    --secondary: 330 56% 20%;            /* #6A1B4D Plum */
     --secondary-foreground: 0 0% 100%;
-    --muted: 30 18% 95%;
-    --muted-foreground: 245 7% 45%;
-    --accent: 16 68% 61%;
+    --muted: 340 67% 94%;               /* #FDE2E8 */
+    --muted-foreground: 320 10% 46%;     /* #7A6C75 Grey */
+    --accent: 347 100% 66%;             /* #FF6F91 Rose */
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 71% 17%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 57% 26% / 0.15;
-    --input: 20 100% 97%;
-    --ring: 0 57% 26%;
+    --border: 340 40% 88%;
+    --input: 340 100% 98%;
+    --ring: 340 90% 76%;
     --radius: 1.5rem;
 
-    --chart-1: 0 57% 26%;
-    --chart-2: 43 73% 49%;
-    --chart-3: 16 68% 61%;
-    --chart-4: 152 44% 49%;
-    --chart-5: 48 90% 57%;
+    /* Semantic extras */
+    --mint: 150 58% 77%;                 /* #A8E6CF Mint */
+    --lavender: 300 30% 77%;             /* #C8A2C8 Lavender */
+    --rose: 347 100% 66%;               /* #FF6F91 Rose */
+
+    --chart-1: 340 90% 76%;
+    --chart-2: 330 56% 20%;
+    --chart-3: 347 100% 66%;
+    --chart-4: 150 58% 77%;
+    --chart-5: 300 30% 77%;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 245 17% 20%;
-    --sidebar-primary: 0 57% 26%;
+    --sidebar-foreground: 300 38% 12%;
+    --sidebar-primary: 340 90% 76%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 20 100% 97%;
-    --sidebar-accent-foreground: 245 17% 20%;
-    --sidebar-border: 0 57% 26% / 0.15;
-    --sidebar-ring: 0 57% 26%;
+    --sidebar-accent: 340 100% 98%;
+    --sidebar-accent-foreground: 300 38% 12%;
+    --sidebar-border: 340 40% 88%;
+    --sidebar-ring: 340 90% 76%;
   }
 
   .dark {
-    --background: 240 7% 11%;
-    --foreground: 43 44% 82%;
-    --card: 240 5% 17%;
-    --card-foreground: 43 44% 82%;
-    --popover: 240 5% 17%;
-    --popover-foreground: 43 44% 82%;
-    --primary: 43 73% 49%;
-    --primary-foreground: 240 7% 11%;
-    --secondary: 16 68% 61%;
-    --secondary-foreground: 240 7% 11%;
-    --muted: 240 5% 17%;
-    --muted-foreground: 240 4% 74%;
-    --accent: 16 68% 61%;
-    --accent-foreground: 240 7% 11%;
-    --destructive: 16 68% 61%;
-    --destructive-foreground: 240 7% 11%;
-    --border: 43 73% 49% / 0.2;
-    --input: 240 5% 17%;
-    --ring: 43 73% 49%;
+    --background: 300 33% 9%;            /* #1A0F1F Midnight Purple */
+    --foreground: 340 67% 94%;           /* #FDE2E8 */
+    --card: 300 25% 15%;
+    --card-foreground: 340 67% 94%;
+    --popover: 300 25% 15%;
+    --popover-foreground: 340 67% 94%;
+    --primary: 340 90% 76%;
+    --primary-foreground: 300 33% 9%;
+    --secondary: 347 100% 66%;
+    --secondary-foreground: 300 33% 9%;
+    --muted: 300 20% 18%;
+    --muted-foreground: 320 10% 65%;
+    --accent: 300 30% 77%;
+    --accent-foreground: 300 33% 9%;
+    --destructive: 347 100% 66%;
+    --destructive-foreground: 300 33% 9%;
+    --border: 300 20% 25%;
+    --input: 300 25% 15%;
+    --ring: 340 90% 76%;
 
-    --chart-1: 43 73% 49%;
-    --chart-2: 16 68% 61%;
-    --chart-3: 48 90% 57%;
-    --chart-4: 152 44% 49%;
-    --chart-5: 16 68% 61%;
+    --mint: 150 58% 77%;
+    --lavender: 300 30% 77%;
+    --rose: 347 100% 66%;
 
-    --sidebar-background: 240 7% 11%;
-    --sidebar-foreground: 43 44% 82%;
-    --sidebar-primary: 43 73% 49%;
-    --sidebar-primary-foreground: 240 7% 11%;
-    --sidebar-accent: 240 5% 17%;
-    --sidebar-accent-foreground: 43 44% 82%;
-    --sidebar-border: 43 73% 49% / 0.2;
-    --sidebar-ring: 43 73% 49%;
+    --chart-1: 340 90% 76%;
+    --chart-2: 347 100% 66%;
+    --chart-3: 300 30% 77%;
+    --chart-4: 150 58% 77%;
+    --chart-5: 347 100% 66%;
+
+    --sidebar-background: 300 33% 9%;
+    --sidebar-foreground: 340 67% 94%;
+    --sidebar-primary: 340 90% 76%;
+    --sidebar-primary-foreground: 300 33% 9%;
+    --sidebar-accent: 300 25% 15%;
+    --sidebar-accent-foreground: 340 67% 94%;
+    --sidebar-border: 300 20% 25%;
+    --sidebar-ring: 340 90% 76%;
   }
 
   * {
@@ -92,7 +101,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
   .font-display {
@@ -122,8 +131,8 @@ html {
   50% { transform: translateY(-10px); }
 }
 @keyframes glow {
-  0%, 100% { box-shadow: 0 0 20px hsl(43 73% 49% / 0.3); }
-  50% { box-shadow: 0 0 30px hsl(43 73% 49% / 0.5); }
+  0%, 100% { box-shadow: 0 0 20px hsl(340 90% 76% / 0.3); }
+  50% { box-shadow: 0 0 30px hsl(340 90% 76% / 0.5); }
 }
 @keyframes shimmer {
   0% { background-position: -1000px 0; }
@@ -136,6 +145,10 @@ html {
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
 }
 
 .animate-fade-in { animation: fadeIn 0.5s ease-out; }
@@ -150,6 +163,7 @@ html {
 }
 .animate-gradient-shift { animation: gradient-shift 5s linear infinite; }
 .animate-slide-up { animation: slide-up 0.5s ease-out; }
+.animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
 
 /* Hidden scrollbar */
 ::-webkit-scrollbar { width: 0; height: 0; }
