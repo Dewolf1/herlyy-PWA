@@ -221,11 +221,11 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         <PersonalizedInsight healthProfile={healthProfile} onNavigate={onNavigate} />
 
         {/* Streak & Health Score */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}><StreakTracker /></motion.div>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}><HealthScoreWidget /></motion.div>
+        <motion.div data-tutorial="streak" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}><StreakTracker /></motion.div>
+        <motion.div data-tutorial="health-score" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}><HealthScoreWidget /></motion.div>
 
         {/* Daily Trackers */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}><DailyTrackers /></motion.div>
+        <motion.div data-tutorial="daily-trackers" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}><DailyTrackers /></motion.div>
 
         {/* Cycle Card */}
         <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, type: "spring" }}
