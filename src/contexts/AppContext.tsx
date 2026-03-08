@@ -1,5 +1,16 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
+export interface HealthProfile {
+  lastPeriodDate?: string;
+  hasPCOS?: 'yes' | 'no' | 'not_sure';
+  cycleRegularity?: 'regular' | 'irregular' | 'very_irregular';
+  fertilityGoal?: 'trying' | 'not_trying' | 'not_sure';
+  weight?: number;
+  height?: number;
+  age?: number;
+  concerns?: string[];
+}
+
 export interface User {
   name: string;
   email: string;
@@ -84,6 +95,8 @@ interface AppContextType {
   updateSettings: (settings: Partial<AppSettings>) => void;
   subscriptionTier: 'free' | 'pro' | 'premium';
   setSubscriptionTier: (tier: 'free' | 'pro' | 'premium') => void;
+  healthProfile: HealthProfile;
+  setHealthProfile: (profile: HealthProfile) => void;
   getStats: () => {
     daysTracked: number;
     totalChats: number;
@@ -120,6 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     wellnessReminders: { morning: true, afternoon: true, evening: true },
   });
   const [subscriptionTier, setSubscriptionTier] = useState<'free' | 'pro' | 'premium'>('free');
+  const [healthProfile, setHealthProfile] = useState<HealthProfile>({});
 
   useEffect(() => {
     const savedData = localStorage.getItem(STORAGE_KEY);
@@ -134,6 +148,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (data.assessments) setAssessments(data.assessments);
         if (data.settings) setSettings(data.settings);
         if (data.subscriptionTier) setSubscriptionTier(data.subscriptionTier);
+        if (data.healthProfile) setHealthProfile(data.healthProfile);
       } catch (error) {
         console.error('Error loading data:', error);
       }
@@ -141,9 +156,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const data = { user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier };
+    const data = { user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier]);
+  }, [user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile]);
 
   useEffect(() => {
     if (settings.darkMode) {
@@ -228,6 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       assessments, saveAssessment, getLatestAssessment,
       settings, updateSettings,
       subscriptionTier, setSubscriptionTier,
+      healthProfile, setHealthProfile,
       getStats,
     }}>
       {children}
