@@ -323,7 +323,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         {/* Lifestyle Section */}
         <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
           <h3 className="font-bold text-foreground mb-3 text-sm">Lifestyle & Wellness</h3>
-          <div className="grid grid-cols-4 gap-2.5">
+          <div data-tutorial="lifestyle-grid" className="grid grid-cols-4 gap-2.5">
             {[
               { icon: Apple, label: 'Diet Plan', screen: 'plans', bg: 'bg-primary/10', iconColor: 'text-foreground' },
               { icon: Dumbbell, label: 'Workout', screen: 'plans', bg: 'bg-primary/15', iconColor: 'text-primary' },

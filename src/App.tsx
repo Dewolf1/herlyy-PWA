@@ -148,6 +148,7 @@ function AppContent() {
         </div>
         <BottomNav activeTab={activeScreen} onTabChange={(tab) => setActiveScreen(tab as AppScreen)} />
       </div>
+      {showTutorial && <AppTutorial onComplete={handleTutorialComplete} />}
       <Toaster position="top-center" richColors closeButton />
     </div>
   );
