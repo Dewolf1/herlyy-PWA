@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Card } from './ui/card';
 import { TopBar } from './TopBar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Stethoscope, Heart, Baby, Thermometer, Activity, Brain, Pill, Phone, MapPin, Star, Clock, ChevronRight, Search, Filter, FileText, ShoppingCart, ClipboardList } from 'lucide-react';
+import { Stethoscope, Heart, Baby, Thermometer, Activity, Brain, Pill, Phone, MapPin, Star, Clock, ChevronRight, Search, Filter, FileText, ShoppingCart, ClipboardList, CalendarCheck, X } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { toast } from 'sonner';
@@ -46,6 +46,12 @@ const mockMedicines = [
   { id: 4, name: 'Omega-3 Fish Oil', price: '₹350', availability: 'Low Stock', image: '🐟' },
 ];
 
+const mockAppointments = [
+  { id: 1, doctor: 'Dr. Priya Sharma', specialty: 'PCOS Specialist', date: 'Mar 12, 2026', time: '10:00 AM', type: '📹 Video Call', status: 'upcoming' as const, fee: '₹800' },
+  { id: 2, doctor: 'Dr. Kavita Reddy', specialty: 'Endocrinologist', date: 'Mar 05, 2026', time: '02:30 PM', type: '🏥 In-Clinic', status: 'completed' as const, fee: '₹900' },
+  { id: 3, doctor: 'Dr. Anjali Mehta', specialty: 'Fertility Expert', date: 'Feb 20, 2026', time: '11:00 AM', type: '📞 Audio Call', status: 'completed' as const, fee: '₹1200' },
+];
+
 export function DoctorsScreen() {
   const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -68,15 +74,18 @@ export function DoctorsScreen() {
       <div className="px-5 space-y-5">
         {/* Tabs for sub-sections */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-3 h-12 bg-muted/50 rounded-2xl p-1">
-            <TabsTrigger value="doctors" className="rounded-xl text-xs font-medium">
-              <Stethoscope className="w-3.5 h-3.5 mr-1.5" />Doctors
+          <TabsList className="w-full grid grid-cols-4 h-12 bg-muted/50 rounded-2xl p-1">
+            <TabsTrigger value="doctors" className="rounded-xl text-[10px] font-medium">
+              <Stethoscope className="w-3 h-3 mr-1" />Doctors
             </TabsTrigger>
-            <TabsTrigger value="prescriptions" className="rounded-xl text-xs font-medium">
-              <ClipboardList className="w-3.5 h-3.5 mr-1.5" />Rx
+            <TabsTrigger value="appointments" className="rounded-xl text-[10px] font-medium">
+              <CalendarCheck className="w-3 h-3 mr-1" />Bookings
             </TabsTrigger>
-            <TabsTrigger value="medicines" className="rounded-xl text-xs font-medium">
-              <ShoppingCart className="w-3.5 h-3.5 mr-1.5" />Buy Meds
+            <TabsTrigger value="prescriptions" className="rounded-xl text-[10px] font-medium">
+              <ClipboardList className="w-3 h-3 mr-1" />Rx
+            </TabsTrigger>
+            <TabsTrigger value="medicines" className="rounded-xl text-[10px] font-medium">
+              <ShoppingCart className="w-3 h-3 mr-1" />Meds
             </TabsTrigger>
           </TabsList>
 
@@ -196,6 +205,81 @@ export function DoctorsScreen() {
                 </div>
               )}
             </div>
+          </TabsContent>
+
+          {/* APPOINTMENTS TAB */}
+          <TabsContent value="appointments" className="mt-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-foreground">Your Appointments</h3>
+              <span className="text-xs text-muted-foreground">{mockAppointments.filter(a => a.status === 'upcoming').length} upcoming</span>
+            </div>
+
+            {/* Upcoming */}
+            {mockAppointments.filter(a => a.status === 'upcoming').length > 0 && (
+              <div className="space-y-3">
+                <p className="text-xs font-semibold text-primary">📅 Upcoming</p>
+                {mockAppointments.filter(a => a.status === 'upcoming').map(apt => (
+                  <Card key={apt.id} className="p-4 bg-card border-0 shadow-md rounded-2xl">
+                    <div className="flex items-start gap-3">
+                      <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-2xl">👩‍⚕️</div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-bold text-foreground text-sm">{apt.doctor}</h4>
+                        <p className="text-xs text-muted-foreground">{apt.specialty}</p>
+                        <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1"><CalendarCheck className="w-3 h-3" />{apt.date}</span>
+                          <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{apt.time}</span>
+                        </div>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-xs text-muted-foreground">{apt.type}</span>
+                          <span className="text-sm font-bold text-primary">{apt.fee}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 mt-3">
+                      <Button variant="outline" size="sm" className="flex-1 rounded-xl" onClick={() => toast.info('Reschedule coming soon')}>Reschedule</Button>
+                      <Button size="sm" className="flex-1 rounded-xl" onClick={() => toast.success('Joining call...')}>
+                        <Phone className="w-3.5 h-3.5 mr-1" />Join
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {/* Completed */}
+            {mockAppointments.filter(a => a.status === 'completed').length > 0 && (
+              <div className="space-y-3">
+                <p className="text-xs font-semibold text-muted-foreground">✅ Completed</p>
+                {mockAppointments.filter(a => a.status === 'completed').map(apt => (
+                  <Card key={apt.id} className="p-4 bg-card border-0 shadow-sm rounded-2xl opacity-80">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-xl">👩‍⚕️</div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-foreground text-sm">{apt.doctor}</h4>
+                        <p className="text-xs text-muted-foreground">{apt.specialty}</p>
+                        <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                          <span>{apt.date} · {apt.time}</span>
+                          <span>{apt.type}</span>
+                        </div>
+                      </div>
+                      <span className="text-[10px] px-2 py-1 rounded-full bg-secondary/10 text-secondary font-medium">Done</span>
+                    </div>
+                    <Button variant="outline" size="sm" className="w-full mt-3 rounded-xl" onClick={() => toast.info('Booking again...')}>
+                      Book Again
+                    </Button>
+                  </Card>
+                ))}
+              </div>
+            )}
+
+            {mockAppointments.length === 0 && (
+              <div className="text-center py-12">
+                <CalendarCheck className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
+                <h3 className="font-bold text-foreground mb-2">No appointments yet</h3>
+                <p className="text-sm text-muted-foreground">Book a doctor to see your appointments here</p>
+                <Button className="mt-4 rounded-xl" onClick={() => setActiveTab('doctors')}>Find a Doctor</Button>
+              </div>
+            )}
           </TabsContent>
 
           {/* PRESCRIPTIONS TAB */}
