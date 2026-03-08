@@ -1,21 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
-import { ChevronDown, Sparkles, RefreshCw } from 'lucide-react';
+import { ChevronDown, Sparkles, RefreshCw, Leaf, AlertCircle } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { TopBar } from './TopBar';
 import { generateDietPlan } from '../utils/dietPlanGenerator';
+import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 
 const workoutPlan = [
   { day: 'Monday', type: 'Strength Training', duration: '45 mins', exercises: ['Squats - 3x12', 'Lunges - 3x10', 'Push-ups - 3x8', 'Plank - 3x30s'] },
   { day: 'Tuesday', type: 'Cardio & Yoga', duration: '40 mins', exercises: ['Brisk walking - 20 mins', 'Sun Salutation - 5 rounds', 'Pranayama - 10 mins'] },
   { day: 'Wednesday', type: 'HIIT Workout', duration: '30 mins', exercises: ['Burpees - 3x10', 'Mountain climbers - 3x15', 'Jump squats - 3x12'] },
+  { day: 'Thursday', type: 'Yoga & Stretching', duration: '35 mins', exercises: ['Butterfly pose - 3x1min', 'Cat-cow stretch - 10 reps', 'Child\'s pose - 3x1min'] },
+  { day: 'Friday', type: 'Strength Training', duration: '45 mins', exercises: ['Deadlifts - 3x10', 'Shoulder press - 3x12', 'Glute bridges - 3x15'] },
 ];
 
 export function PlansScreen() {
+  const { healthProfile } = useApp();
   const [dietPlan, setDietPlan] = useState(() => generateDietPlan());
   const [openDays, setOpenDays] = useState<string[]>(['Monday']);
   const [isRegenerating, setIsRegenerating] = useState(false);
@@ -26,6 +30,27 @@ export function PlansScreen() {
     setIsRegenerating(true);
     setTimeout(() => { setDietPlan(generateDietPlan(new Date())); setIsRegenerating(false); toast.success('New diet plan generated! 🥗'); }, 1000);
   };
+
+  // Personalized diet tips based on health profile
+  const dietTips = useMemo(() => {
+    const tips: { emoji: string; text: string }[] = [];
+    if (healthProfile?.hasPCOS === 'yes') {
+      tips.push({ emoji: '🫘', text: 'Focus on low-GI foods to manage insulin resistance' });
+      tips.push({ emoji: '🥑', text: 'Include healthy fats like avocado, nuts & olive oil' });
+    }
+    if (healthProfile?.concerns?.includes('Weight Management')) {
+      tips.push({ emoji: '🍽️', text: 'Practice portion control — use smaller plates' });
+      tips.push({ emoji: '⏰', text: 'Try 14:10 intermittent fasting if doctor approves' });
+    }
+    if (healthProfile?.concerns?.includes('Hormonal Balance')) {
+      tips.push({ emoji: '🌿', text: 'Add flaxseeds & turmeric for hormone support' });
+    }
+    if (tips.length === 0) {
+      tips.push({ emoji: '🥗', text: 'Eat a rainbow — include 5 servings of fruits & veggies' });
+      tips.push({ emoji: '💧', text: 'Drink water 30 min before meals for better digestion' });
+    }
+    return tips;
+  }, [healthProfile]);
 
   return (
     <div className="pb-24">
@@ -44,6 +69,22 @@ export function PlansScreen() {
             <TabsTrigger value="workout" className="rounded-xl">💪 Workout Plan</TabsTrigger>
           </TabsList>
           <TabsContent value="diet" className="mt-6 space-y-4">
+            {/* Personalized Diet Tips */}
+            {dietTips.length > 0 && (
+              <Card className="p-4 rounded-2xl border-0 shadow-sm bg-mint/10">
+                <div className="flex items-center gap-2 mb-2">
+                  <Leaf className="w-4 h-4 text-primary" />
+                  <h4 className="text-xs font-bold text-foreground">Personalized Tips</h4>
+                </div>
+                <div className="space-y-1.5">
+                  {dietTips.map((tip, i) => (
+                    <p key={i} className="text-[11px] text-muted-foreground">
+                      {tip.emoji} {tip.text}
+                    </p>
+                  ))}
+                </div>
+              </Card>
+            )}
             {dietPlan.map(dayPlan => (
               <Collapsible key={dayPlan.day} open={openDays.includes(dayPlan.day)} onOpenChange={() => toggleDay(dayPlan.day)}>
                 <Card className="rounded-3xl border-none shadow-sm overflow-hidden">

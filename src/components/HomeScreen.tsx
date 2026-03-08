@@ -4,13 +4,14 @@ import { Card } from './ui/card';
 import {
   Sparkles, Bell, Calendar, Heart, TrendingUp, Activity,
   Sun, Apple, Dumbbell, Brain, ChevronRight, Zap, Flower2,
-  Stethoscope, BookOpen, ShoppingBag, Smile, Music, Leaf
+  Stethoscope, BookOpen, ShoppingBag, Smile, Music, Leaf, Pill
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { MotivationalNudge } from './MotivationalNudge';
 import { DailyTrackers } from './DailyTrackers';
 import { StreakTracker } from './StreakTracker';
 import { HealthScoreWidget } from './HealthScoreWidget';
+import { NotificationCenter } from './NotificationCenter';
 import { initializeWellnessReminders } from '../utils/wellnessReminders';
 import { toast } from 'sonner';
 
@@ -99,6 +100,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
   const latestAssessment = getLatestAssessment();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showNotifCenter, setShowNotifCenter] = useState(false);
 
   useEffect(() => {
     if (cycleEntries.length === 0 && weightEntries.length === 0) {
@@ -196,7 +198,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             </div>
           </motion.div>
           <motion.button initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }}
-            whileTap={{ scale: 0.9 }} onClick={() => setShowNotifications(!showNotifications)}
+            whileTap={{ scale: 0.9 }} onClick={() => setShowNotifCenter(true)}
             className="w-11 h-11 rounded-2xl bg-card shadow-md flex items-center justify-center relative">
             <Bell className="w-5 h-5 text-foreground" />
             {settings.notifications && (
@@ -211,23 +213,8 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         )}
       </div>
 
-      {/* Notifications dropdown */}
-      {showNotifications && (
-        <motion.div initial={{ opacity: 0, y: -10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="fixed top-24 right-6 w-80 max-w-[calc(100vw-3rem)] bg-card/95 backdrop-blur-xl border border-border rounded-3xl shadow-2xl z-50 p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lg text-foreground">Notifications</h3>
-            <button onClick={() => setShowNotifications(false)} className="text-muted-foreground hover:text-foreground">✕</button>
-          </div>
-          <div className="space-y-3">
-            <div className="p-4 bg-primary/15 rounded-2xl"><p className="text-sm font-medium text-foreground">🎉 New AI tip available!</p><p className="text-xs text-muted-foreground mt-1">2 minutes ago</p></div>
-            {nextPeriod && nextPeriod.daysUntil <= 5 && (
-              <div className="p-4 bg-accent/15 rounded-2xl"><p className="text-sm font-medium text-foreground">📅 Period expected in {nextPeriod.daysUntil} days</p><p className="text-xs text-muted-foreground mt-1">Today</p></div>
-            )}
-            <div className="p-4 bg-secondary/15 rounded-2xl"><p className="text-sm font-medium text-foreground">💪 Time for your workout!</p><p className="text-xs text-muted-foreground mt-1">1 hour ago</p></div>
-          </div>
-        </motion.div>
-      )}
+      {/* Notification Center */}
+      <NotificationCenter open={showNotifCenter} onClose={() => setShowNotifCenter(false)} />
 
       <div className="px-6 space-y-5">
         {/* Personalized Insight Banner */}
@@ -339,8 +326,8 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             {[
               { icon: Apple, label: 'Diet Plan', screen: 'plans', bg: 'bg-primary/10', iconColor: 'text-foreground' },
               { icon: Dumbbell, label: 'Workout', screen: 'plans', bg: 'bg-primary/15', iconColor: 'text-primary' },
-              { icon: Leaf, label: 'Yoga', screen: 'plans', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
-              { icon: Music, label: 'Meditate', screen: 'plans', bg: 'bg-accent/15', iconColor: 'text-accent' },
+              { icon: Pill, label: 'Meds', screen: 'medications', bg: 'bg-accent/15', iconColor: 'text-accent' },
+              { icon: Music, label: 'Meditate', screen: 'plans', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
               { icon: Stethoscope, label: 'Doctors', screen: 'doctors', bg: 'bg-primary/10', iconColor: 'text-foreground' },
               { icon: BookOpen, label: 'Learn', screen: 'community', bg: 'bg-primary/15', iconColor: 'text-primary' },
               { icon: ShoppingBag, label: 'Shop', screen: 'doctors', bg: 'bg-secondary/15', iconColor: 'text-secondary' },

@@ -12,6 +12,7 @@ import { LifestyleScreen } from './components/LifestyleScreen';
 import { AIChatScreen } from './components/AIChatScreen';
 import { PlansScreen } from './components/PlansScreen';
 import { ReportsScreen } from './components/ReportsScreen';
+import { MedicationScreen } from './components/MedicationScreen';
 import { SubscriptionScreen } from './components/SubscriptionScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { DoctorsScreen } from './components/DoctorsScreen';
@@ -23,7 +24,7 @@ import { Toaster } from '@/components/ui/sonner';
 import './styles/globals.css';
 
 type AppFlow = 'splash' | 'onboarding' | 'auth' | 'questionnaire' | 'app';
-type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle' | 'progress';
+type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle' | 'progress' | 'medications';
 
 function AppContent() {
   const { isAuthenticated, setUser, user, setHealthProfile } = useApp();
@@ -111,6 +112,7 @@ function AppContent() {
           {activeScreen === 'ai' && <AIChatScreen />}
           {activeScreen === 'plans' && <PlansScreen />}
           {activeScreen === 'reports' && <ReportsScreen />}
+          {activeScreen === 'medications' && <MedicationScreen />}
           {activeScreen === 'subscription' && <SubscriptionScreen />}
           {activeScreen === 'profile' && <ProfileScreen onLogout={handleLogout} />}
           {activeScreen === 'doctors' && <DoctorsScreen />}

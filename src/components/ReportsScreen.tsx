@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Upload, FileText, Sparkles, Download, X, Loader2, TrendingUp } from 'lucide-react';
+import { Upload, FileText, Sparkles, Download, X, Loader2, TrendingUp, Printer, Share2 } from 'lucide-react';
 import { TopBar } from './TopBar';
 import { toast } from 'sonner';
+import { useApp } from '../contexts/AppContext';
+import { downloadHealthReport, printHealthReport } from '../utils/exportHealthReport';
 
 const mockBloodTests = [
   { id: 1, name: 'Hormone Panel', date: 'Nov 1, 2024', metrics: [{ name: 'TSH', value: '2.5 mIU/L', status: 'normal', range: '0.5-5.0' }, { name: 'FSH', value: '6.8 mIU/mL', status: 'normal', range: '3.0-10.0' }, { name: 'LH', value: '12.4 mIU/mL', status: 'elevated', range: '2.0-10.0' }] },
@@ -22,12 +24,48 @@ const getStatusColor = (status: string) => {
 };
 
 export function ReportsScreen() {
+  const { user, cycleEntries, weightEntries, assessments, healthProfile, getStats } = useApp();
   const [activeTab, setActiveTab] = useState('blood');
+
+  const handleExport = () => {
+    const stats = getStats();
+    downloadHealthReport({
+      userName: user?.name || 'User',
+      cycleEntries, weightEntries, assessments, healthProfile, stats,
+    });
+    toast.success('Health report downloaded! 📄');
+  };
+
+  const handlePrint = () => {
+    const stats = getStats();
+    printHealthReport({
+      userName: user?.name || 'User',
+      cycleEntries, weightEntries, assessments, healthProfile, stats,
+    });
+  };
 
   return (
     <div className="pb-24">
       <TopBar title="Health Reports" subtitle="Upload and track your medical reports" />
       <div className="px-6 space-y-6">
+        {/* Export Actions */}
+        <Card className="p-4 rounded-3xl border-0 shadow-sm bg-gradient-to-r from-secondary/10 to-primary/10">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h4 className="text-sm font-bold text-foreground">Export Health Summary</h4>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Download or print your complete health data</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={handleExport} size="sm" className="flex-1 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 h-10">
+              <Download className="w-4 h-4 mr-1.5" /> Download
+            </Button>
+            <Button onClick={handlePrint} size="sm" variant="outline" className="flex-1 rounded-xl h-10">
+              <Printer className="w-4 h-4 mr-1.5" /> Print
+            </Button>
+          </div>
+        </Card>
+
         <Card onClick={() => toast.info('File upload coming soon! 📎')} className="p-6 rounded-3xl border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer">
           <div className="text-center">
             <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3"><Upload className="w-8 h-8 text-primary" /></div>
