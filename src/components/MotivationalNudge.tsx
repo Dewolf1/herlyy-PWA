@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card } from './ui/card';
 
 const nudges = [
@@ -13,10 +13,10 @@ export function MotivationalNudge() {
   const [nudge] = useState(() => nudges[Math.floor(Math.random() * nudges.length)]);
 
   return (
-    <Card className="p-4 rounded-2xl border-none bg-gradient-to-r from-primary/10 to-secondary/10 shadow-sm">
+    <Card className="p-3.5 rounded-2xl border-0 bg-gradient-to-r from-primary/12 to-lavender/20 shadow-sm">
       <div className="flex items-center gap-3">
-        <span className="text-2xl">{nudge.emoji}</span>
-        <p className="text-sm text-foreground leading-relaxed flex-1">{nudge.text}</p>
+        <span className="text-xl">{nudge.emoji}</span>
+        <p className="text-xs text-foreground leading-relaxed flex-1">{nudge.text}</p>
       </div>
     </Card>
   );

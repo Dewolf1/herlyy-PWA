@@ -4,15 +4,15 @@ import { Zap } from 'lucide-react';
 
 export function StreakTracker() {
   return (
-    <Card className="p-5 rounded-3xl border-none bg-gradient-to-r from-primary/10 to-secondary/10 shadow-sm">
-      <div className="flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg">
-          <Zap className="w-7 h-7 text-white" />
+    <Card className="p-4 rounded-3xl border-0 bg-gradient-to-r from-primary/15 to-accent/15 shadow-sm">
+      <div className="flex items-center gap-3">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md">
+          <Zap className="w-6 h-6 text-primary-foreground" />
         </div>
         <div className="flex-1">
-          <p className="text-sm text-muted-foreground font-medium">Current Streak</p>
-          <h3 className="text-2xl font-bold text-foreground">🔥 3 days</h3>
-          <p className="text-xs text-muted-foreground mt-1">Keep going! You're building great habits</p>
+          <p className="text-xs text-muted-foreground font-medium">Current Streak</p>
+          <h3 className="text-xl font-bold text-foreground">🔥 3 days</h3>
+          <p className="text-[10px] text-muted-foreground mt-0.5">Keep going! You're building great habits</p>
         </div>
       </div>
     </Card>
