@@ -87,7 +87,24 @@ export function DoctorsScreen() {
                 className="pl-12 pr-4 py-6 rounded-2xl bg-card border-0 shadow-md text-base" />
             </div>
 
-            {/* Specialties */}
+            {/* State Filter */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+              <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              {indianStates.map(state => (
+                <button
+                  key={state}
+                  onClick={() => setSelectedState(state)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                    selectedState === state
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  }`}
+                >
+                  {state}
+                </button>
+              ))}
+            </div>
+
             {!selectedSpecialty && (
               <>
                 <h3 className="font-bold text-foreground">Select Specialty</h3>
