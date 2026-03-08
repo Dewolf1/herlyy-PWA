@@ -87,6 +87,7 @@ function PeriodMiniWidget({ cycleEntries, avgCycleLength, onTap }: { cycleEntrie
   }
 
   return (
+    <motion.div whileTap={{ scale: 0.97 }} onClick={onTap} className="cursor-pointer">
     <Card className="p-4 rounded-2xl border-0 shadow-sm overflow-hidden relative">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
