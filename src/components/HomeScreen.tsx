@@ -286,6 +286,26 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
           ))}
         </div>
 
+        {/* BMI Card */}
+        {bmi && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
+            <Card className="p-4 border-0 shadow-md rounded-2xl flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-secondary/15 flex items-center justify-center">
+                <Activity className="w-6 h-6 text-secondary" />
+              </div>
+              <div className="flex-1">
+                <p className="text-xs text-muted-foreground font-medium">Your BMI</p>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xl font-bold text-foreground">{bmi.value}</span>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                    bmi.category === 'Normal' ? 'bg-secondary/15 text-secondary' : 'bg-accent/15 text-accent-foreground'
+                  }`}>{bmi.category}</span>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+        )}
+
         {/* AI Assistant Card */}
         <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
           whileTap={{ scale: 0.98 }} className="cursor-pointer" onClick={() => onNavigate('ai')}>
