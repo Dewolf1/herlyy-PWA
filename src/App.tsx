@@ -58,16 +58,23 @@ function AppContent() {
 
   const handleAuthComplete = (newSignup?: boolean) => {
     const filledQuestionnaire = localStorage.getItem('sakhi_questionnaire_done');
-    if (newSignup && !filledQuestionnaire) {
-      setFlow('questionnaire');
-    } else {
-      const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
-      if (!hasShownWelcome) {
-        setShowWelcome(true);
-        sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
+
+    if (newSignup) {
+      if (!filledQuestionnaire) {
+        setFlow('questionnaire');
+        return;
       }
+      setShowTutorial(true);
       setFlow('app');
+      return;
     }
+
+    const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
+    if (!hasShownWelcome) {
+      setShowWelcome(true);
+      sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
+    }
+    setFlow('app');
   };
 
   const handleQuestionnaireComplete = (profile: any) => {
