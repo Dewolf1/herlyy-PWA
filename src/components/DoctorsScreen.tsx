@@ -52,6 +52,7 @@ export function DoctorsScreen() {
   const [activeTab, setActiveTab] = useState('doctors');
 
   const [selectedState, setSelectedState] = useState('All States');
+  const [bookingDoctor, setBookingDoctor] = useState<typeof mockDoctors[0] | null>(null);
 
   const filteredDoctors = mockDoctors.filter(d => {
     const matchSpecialty = !selectedSpecialty || d.specialtyId === selectedSpecialty;
