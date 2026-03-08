@@ -258,7 +258,8 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
             { icon: Smile, label: "Today's Mood", value: todayMood === 'Not logged' ? '😊' : todayMood, sub: todayMood === 'Not logged' ? 'Log your mood' : 'Feeling good', screen: 'tracker', bg: 'bg-accent/15', iconColor: 'text-accent' },
           ].map((item, i) => (
             <motion.div key={item.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + i * 0.08 }} whileTap={{ scale: 0.96 }} className="cursor-pointer" onClick={() => onNavigate(item.screen)}>
+              transition={{ delay: 0.5 + i * 0.08 }} whileTap={{ scale: 0.96 }} className="cursor-pointer" onClick={() => onNavigate(item.screen)}
+              {...((item as any).tutorialId ? { 'data-tutorial': (item as any).tutorialId } : {})}>
               <Card className="p-4 border-0 shadow-md rounded-2xl h-full">
                 <div className="flex flex-col h-full">
                   <div className={`w-10 h-10 rounded-xl ${item.bg} flex items-center justify-center mb-2.5`}>
