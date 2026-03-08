@@ -17,13 +17,20 @@ const specialties = [
   { id: 'nutrition', name: 'Nutritionists', icon: Pill, iconBg: 'bg-accent/10', iconColor: 'text-accent-foreground', description: 'Diet experts for PCOS' },
 ];
 
+const indianStates = [
+  'All States', 'Maharashtra', 'Delhi', 'Karnataka', 'Tamil Nadu', 'Gujarat', 'Telangana',
+  'Rajasthan', 'Uttar Pradesh', 'West Bengal', 'Kerala', 'Madhya Pradesh', 'Punjab',
+];
+
 const mockDoctors = [
-  { id: 1, name: 'Dr. Priya Sharma', specialty: 'PCOS Specialist', experience: '15 years', rating: 4.8, reviews: 234, location: 'Mumbai', availability: 'Available Today', fee: '₹800', image: '👩‍⚕️', specialtyId: 'pcos' },
-  { id: 2, name: 'Dr. Anjali Mehta', specialty: 'Fertility Expert', experience: '12 years', rating: 4.9, reviews: 189, location: 'Delhi NCR', availability: 'Available Tomorrow', fee: '₹1200', image: '👩‍⚕️', specialtyId: 'fertility' },
-  { id: 3, name: 'Dr. Kavita Reddy', specialty: 'Endocrinologist', experience: '18 years', rating: 4.7, reviews: 312, location: 'Bangalore', availability: 'Available Today', fee: '₹900', image: '👩‍⚕️', specialtyId: 'endocrinology' },
-  { id: 4, name: 'Dr. Sneha Gupta', specialty: 'Gynecologist', experience: '10 years', rating: 4.6, reviews: 156, location: 'Pune', availability: 'Available Today', fee: '₹700', image: '👩‍⚕️', specialtyId: 'gynecology' },
-  { id: 5, name: 'Dr. Meera Iyer', specialty: 'Menopause Specialist', experience: '14 years', rating: 4.8, reviews: 201, location: 'Chennai', availability: 'Available Tomorrow', fee: '₹850', image: '👩‍⚕️', specialtyId: 'menopause' },
-  { id: 6, name: 'Nutritionist Riya Patel', specialty: 'PCOS Nutrition Expert', experience: '8 years', rating: 4.9, reviews: 145, location: 'Ahmedabad', availability: 'Available Today', fee: '₹600', image: '👩‍🍳', specialtyId: 'nutrition' },
+  { id: 1, name: 'Dr. Priya Sharma', specialty: 'PCOS Specialist', experience: '15 years', rating: 4.8, reviews: 234, location: 'Mumbai', state: 'Maharashtra', availability: 'Available Today', fee: '₹800', image: '👩‍⚕️', specialtyId: 'pcos' },
+  { id: 2, name: 'Dr. Anjali Mehta', specialty: 'Fertility Expert', experience: '12 years', rating: 4.9, reviews: 189, location: 'Delhi NCR', state: 'Delhi', availability: 'Available Tomorrow', fee: '₹1200', image: '👩‍⚕️', specialtyId: 'fertility' },
+  { id: 3, name: 'Dr. Kavita Reddy', specialty: 'Endocrinologist', experience: '18 years', rating: 4.7, reviews: 312, location: 'Bangalore', state: 'Karnataka', availability: 'Available Today', fee: '₹900', image: '👩‍⚕️', specialtyId: 'endocrinology' },
+  { id: 4, name: 'Dr. Sneha Gupta', specialty: 'Gynecologist', experience: '10 years', rating: 4.6, reviews: 156, location: 'Pune', state: 'Maharashtra', availability: 'Available Today', fee: '₹700', image: '👩‍⚕️', specialtyId: 'gynecology' },
+  { id: 5, name: 'Dr. Meera Iyer', specialty: 'Menopause Specialist', experience: '14 years', rating: 4.8, reviews: 201, location: 'Chennai', state: 'Tamil Nadu', availability: 'Available Tomorrow', fee: '₹850', image: '👩‍⚕️', specialtyId: 'menopause' },
+  { id: 6, name: 'Nutritionist Riya Patel', specialty: 'PCOS Nutrition Expert', experience: '8 years', rating: 4.9, reviews: 145, location: 'Ahmedabad', state: 'Gujarat', availability: 'Available Today', fee: '₹600', image: '👩‍🍳', specialtyId: 'nutrition' },
+  { id: 7, name: 'Dr. Lakshmi Nair', specialty: 'Gynecologist', experience: '20 years', rating: 4.9, reviews: 410, location: 'Kochi', state: 'Kerala', availability: 'Available Today', fee: '₹950', image: '👩‍⚕️', specialtyId: 'gynecology' },
+  { id: 8, name: 'Dr. Sunita Rao', specialty: 'PCOS Specialist', experience: '11 years', rating: 4.7, reviews: 178, location: 'Hyderabad', state: 'Telangana', availability: 'Available Tomorrow', fee: '₹750', image: '👩‍⚕️', specialtyId: 'pcos' },
 ];
 
 const mockPrescriptions = [
