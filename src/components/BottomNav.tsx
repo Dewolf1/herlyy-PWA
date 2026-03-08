@@ -7,7 +7,7 @@ interface BottomNavProps { activeTab: string; onTabChange: (tab: string) => void
 const navItems = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'doctors', label: 'Doctor', icon: Stethoscope },
-  { id: 'ai', label: 'Sakhi AI', icon: Sparkles, isCenter: true },
+  { id: 'ai', label: 'Herlyy AI', icon: Sparkles, isCenter: true },
   { id: 'tracker', label: 'Lifestyle', icon: Heart },
   { id: 'community', label: 'Community', icon: Users },
 ];

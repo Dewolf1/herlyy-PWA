@@ -88,7 +88,7 @@ export function AIChatScreen() {
         ))}
         {isTyping && (
           <div className="flex justify-start"><div className="max-w-[80%]">
-            <div className="flex items-center gap-2 mb-2"><div className="w-6 h-6 rounded-full bg-gradient-to-br from-secondary to-accent flex items-center justify-center"><span className="text-xs">✨</span></div><span className="text-xs text-muted-foreground">Sakhi is thinking...</span></div>
+            <div className="flex items-center gap-2 mb-2"><div className="w-6 h-6 rounded-full bg-gradient-to-br from-secondary to-accent flex items-center justify-center"><span className="text-xs">✨</span></div><span className="text-xs text-muted-foreground">Herlyy is thinking...</span></div>
             <Card className="p-4 rounded-3xl border border-secondary/30 shadow-sm rounded-tl-md"><div className="flex gap-1">
               <div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-pulse" /><div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-pulse" style={{ animationDelay: '150ms' }} /><div className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-pulse" style={{ animationDelay: '300ms' }} />
             </div></Card></div></div>
