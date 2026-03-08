@@ -148,6 +148,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (data.assessments) setAssessments(data.assessments);
         if (data.settings) setSettings(data.settings);
         if (data.subscriptionTier) setSubscriptionTier(data.subscriptionTier);
+        if (data.healthProfile) setHealthProfile(data.healthProfile);
       } catch (error) {
         console.error('Error loading data:', error);
       }
