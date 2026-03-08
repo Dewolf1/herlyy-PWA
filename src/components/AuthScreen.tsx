@@ -32,12 +32,15 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
       if (!name.trim()) { toast.error('Please enter your name'); setIsLoading(false); return; }
       setUser({ name, email, joinDate: new Date().toISOString() });
       toast.success(`Welcome to Herlyy, ${name}! 🌸`);
+      setIsLoading(false);
+      onComplete(true);
+      return;
     } else {
       setUser({ name: email.split('@')[0], email, joinDate: new Date().toISOString() });
       toast.success('Welcome back! 🌸');
     }
     setIsLoading(false);
-    onComplete();
+    onComplete(false);
   };
 
   return (
