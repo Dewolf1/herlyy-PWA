@@ -47,6 +47,8 @@ function TrackerModal({ open, onClose, title, icon, children }: {
 }
 
 export function LifestyleScreen() {
+  const { cycleEntries, getStats } = useApp();
+  const stats = getStats();
   const [activeTab, setActiveTab] = useState('overview');
   const [steps, setSteps] = useState(6420);
   const [calories, setCalories] = useState(1850);
