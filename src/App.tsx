@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { SplashScreen } from './components/SplashScreen';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { AuthScreen } from './components/AuthScreen';
+import { HealthQuestionnaireScreen } from './components/HealthQuestionnaireScreen';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { AssessmentScreen } from './components/AssessmentScreen';
@@ -20,7 +21,7 @@ import { AppProvider, useApp } from './contexts/AppContext';
 import { Toaster } from '@/components/ui/sonner';
 import './styles/globals.css';
 
-type AppFlow = 'splash' | 'onboarding' | 'auth' | 'app';
+type AppFlow = 'splash' | 'onboarding' | 'auth' | 'questionnaire' | 'app';
 type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle';
 
 function AppContent() {
