@@ -71,6 +71,11 @@ function AppContent() {
   const handleQuestionnaireComplete = (profile: any) => {
     setHealthProfile(profile);
     localStorage.setItem('sakhi_questionnaire_done', 'true');
+    const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
+    if (!hasShownWelcome) {
+      setShowWelcome(true);
+      sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
+    }
     setFlow('app');
   };
 
