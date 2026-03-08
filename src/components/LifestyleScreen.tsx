@@ -219,7 +219,7 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
       {/* Period Tracker Mini Widget */}
       <div className="px-6 mb-5">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <PeriodMiniWidget cycleEntries={cycleEntries} avgCycleLength={stats.avgCycleLength} />
+          <PeriodMiniWidget cycleEntries={cycleEntries} avgCycleLength={stats.avgCycleLength} onTap={() => onNavigate?.('tracker')} />
         </motion.div>
       </div>
 
