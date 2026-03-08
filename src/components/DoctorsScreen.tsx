@@ -269,6 +269,7 @@ export function DoctorsScreen() {
           </TabsContent>
         </Tabs>
       </div>
+      {bookingDoctor && <BookingModal doctor={bookingDoctor} onClose={() => setBookingDoctor(null)} />}
     </div>
   );
 }
