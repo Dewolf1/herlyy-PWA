@@ -46,6 +46,12 @@ const mockMedicines = [
   { id: 4, name: 'Omega-3 Fish Oil', price: '₹350', availability: 'Low Stock', image: '🐟' },
 ];
 
+const mockAppointments = [
+  { id: 1, doctor: 'Dr. Priya Sharma', specialty: 'PCOS Specialist', date: 'Mar 12, 2026', time: '10:00 AM', type: '📹 Video Call', status: 'upcoming' as const, fee: '₹800' },
+  { id: 2, doctor: 'Dr. Kavita Reddy', specialty: 'Endocrinologist', date: 'Mar 05, 2026', time: '02:30 PM', type: '🏥 In-Clinic', status: 'completed' as const, fee: '₹900' },
+  { id: 3, doctor: 'Dr. Anjali Mehta', specialty: 'Fertility Expert', date: 'Feb 20, 2026', time: '11:00 AM', type: '📞 Audio Call', status: 'completed' as const, fee: '₹1200' },
+];
+
 export function DoctorsScreen() {
   const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
