@@ -7,6 +7,7 @@ import { HomeScreen } from './components/HomeScreen';
 import { AssessmentScreen } from './components/AssessmentScreen';
 import { CycleTrackerScreen } from './components/CycleTrackerScreen';
 import { WeightTrackerScreen } from './components/WeightTrackerScreen';
+import { LifestyleScreen } from './components/LifestyleScreen';
 import { AIChatScreen } from './components/AIChatScreen';
 import { PlansScreen } from './components/PlansScreen';
 import { ReportsScreen } from './components/ReportsScreen';
@@ -20,7 +21,7 @@ import { Toaster } from '@/components/ui/sonner';
 import './styles/globals.css';
 
 type AppFlow = 'splash' | 'onboarding' | 'auth' | 'app';
-type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community';
+type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle';
 
 function AppContent() {
   const { isAuthenticated, setUser, user } = useApp();
@@ -84,6 +85,7 @@ function AppContent() {
           {activeScreen === 'profile' && <ProfileScreen onLogout={handleLogout} />}
           {activeScreen === 'doctors' && <DoctorsScreen />}
           {activeScreen === 'community' && <CommunityScreen />}
+          {activeScreen === 'lifestyle' && <LifestyleScreen />}
         </div>
         <BottomNav activeTab={activeScreen} onTabChange={(tab) => setActiveScreen(tab as AppScreen)} />
       </div>
