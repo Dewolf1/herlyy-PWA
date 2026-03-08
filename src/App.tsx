@@ -21,7 +21,7 @@ import { Toaster } from '@/components/ui/sonner';
 import './styles/globals.css';
 
 type AppFlow = 'splash' | 'onboarding' | 'auth' | 'app';
-type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community';
+type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle';
 
 function AppContent() {
   const { isAuthenticated, setUser, user } = useApp();
