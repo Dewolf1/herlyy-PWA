@@ -46,7 +46,7 @@ function TrackerModal({ open, onClose, title, icon, children }: {
   );
 }
 
-function PeriodMiniWidget({ cycleEntries, avgCycleLength }: { cycleEntries: any[]; avgCycleLength: number }) {
+function PeriodMiniWidget({ cycleEntries, avgCycleLength, onTap }: { cycleEntries: any[]; avgCycleLength: number; onTap: () => void }) {
   const periodInfo = useMemo(() => {
     const periodEntry = cycleEntries.find(e => e.isPeriod);
     if (!periodEntry) return null;
