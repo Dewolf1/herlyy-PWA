@@ -1,0 +1,2 @@
+export const projectId = "zbkfjvpmlndvocaxitdz"
+export const publicAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpia2ZqdnBtbG5kdm9jYXhpdGR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI5NDMwNzUsImV4cCI6MjA3ODUxOTA3NX0.IdA68fbHD5WPx4Dsnq9qEWNlE5ui4cI7-V45ihvO4Qc"
