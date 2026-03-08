@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
-import { ChevronDown, Sparkles, RefreshCw } from 'lucide-react';
+import { ChevronDown, Sparkles, RefreshCw, Leaf, AlertCircle } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { TopBar } from './TopBar';
 import { generateDietPlan } from '../utils/dietPlanGenerator';
+import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 
 const workoutPlan = [
   { day: 'Monday', type: 'Strength Training', duration: '45 mins', exercises: ['Squats - 3x12', 'Lunges - 3x10', 'Push-ups - 3x8', 'Plank - 3x30s'] },
   { day: 'Tuesday', type: 'Cardio & Yoga', duration: '40 mins', exercises: ['Brisk walking - 20 mins', 'Sun Salutation - 5 rounds', 'Pranayama - 10 mins'] },
   { day: 'Wednesday', type: 'HIIT Workout', duration: '30 mins', exercises: ['Burpees - 3x10', 'Mountain climbers - 3x15', 'Jump squats - 3x12'] },
+  { day: 'Thursday', type: 'Yoga & Stretching', duration: '35 mins', exercises: ['Butterfly pose - 3x1min', 'Cat-cow stretch - 10 reps', 'Child\'s pose - 3x1min'] },
+  { day: 'Friday', type: 'Strength Training', duration: '45 mins', exercises: ['Deadlifts - 3x10', 'Shoulder press - 3x12', 'Glute bridges - 3x15'] },
 ];
 
 export function PlansScreen() {
