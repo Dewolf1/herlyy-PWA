@@ -125,7 +125,6 @@ function AppContent() {
   if (flow === 'onboarding') return <OnboardingScreen onComplete={handleOnboardingComplete} />;
   if (flow === 'auth') return <AuthScreen onComplete={handleAuthComplete} />;
   if (flow === 'questionnaire') return <HealthQuestionnaireScreen onComplete={handleQuestionnaireComplete} onSkip={handleQuestionnaireSkip} />;
-  if (showTutorial) return <AppTutorial onComplete={handleTutorialComplete} />;
   if (showWelcome && user) return <WelcomeScreen userName={user.name} onComplete={() => setShowWelcome(false)} />;
 
   return (
@@ -149,6 +148,7 @@ function AppContent() {
         </div>
         <BottomNav activeTab={activeScreen} onTabChange={(tab) => setActiveScreen(tab as AppScreen)} />
       </div>
+      {showTutorial && <AppTutorial onComplete={handleTutorialComplete} />}
       <Toaster position="top-center" richColors closeButton />
     </div>
   );

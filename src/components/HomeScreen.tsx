@@ -221,14 +221,14 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         <PersonalizedInsight healthProfile={healthProfile} onNavigate={onNavigate} />
 
         {/* Streak & Health Score */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}><StreakTracker /></motion.div>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}><HealthScoreWidget /></motion.div>
+        <motion.div data-tutorial="streak" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}><StreakTracker /></motion.div>
+        <motion.div data-tutorial="health-score" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}><HealthScoreWidget /></motion.div>
 
         {/* Daily Trackers */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}><DailyTrackers /></motion.div>
+        <motion.div data-tutorial="daily-trackers" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}><DailyTrackers /></motion.div>
 
         {/* Cycle Card */}
-        <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, type: "spring" }}
+        <motion.div data-tutorial="cycle-card" initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, type: "spring" }}
           whileTap={{ scale: 0.98 }} className="cursor-pointer" onClick={() => onNavigate('tracker')}>
           <Card className="p-5 bg-gradient-to-br from-secondary to-secondary/80 text-secondary-foreground border-0 shadow-xl overflow-hidden relative rounded-3xl">
             <div className="absolute top-0 right-0 w-28 h-28 bg-secondary-foreground/10 rounded-full -translate-y-14 translate-x-14" />
@@ -252,13 +252,14 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 gap-3">
           {[
-            { icon: Heart, label: 'Risk Score', value: latestAssessment ? latestAssessment.riskLevel.charAt(0).toUpperCase() + latestAssessment.riskLevel.slice(1) : 'Not Assessed', sub: latestAssessment ? `${Math.round(latestAssessment.percentage)}% risk` : 'Take assessment', screen: 'assessment', bg: 'bg-primary/15', iconColor: 'text-primary' },
+            { icon: Heart, label: 'Risk Score', value: latestAssessment ? latestAssessment.riskLevel.charAt(0).toUpperCase() + latestAssessment.riskLevel.slice(1) : 'Not Assessed', sub: latestAssessment ? `${Math.round(latestAssessment.percentage)}% risk` : 'Take assessment', screen: 'assessment', bg: 'bg-primary/15', iconColor: 'text-primary', tutorialId: 'risk-score' },
             { icon: Activity, label: 'Cycle Length', value: `${stats.avgCycleLength || '—'} days`, sub: 'Average cycle', screen: 'tracker', bg: 'bg-secondary/15', iconColor: 'text-secondary' },
             { icon: TrendingUp, label: 'Weight', value: `${healthProfile?.weight || stats.currentWeight || '—'} kg`, sub: healthProfile?.height ? `Height: ${healthProfile.height}cm` : 'Track weight', screen: 'weight', bg: 'bg-primary/10', iconColor: 'text-foreground' },
             { icon: Smile, label: "Today's Mood", value: todayMood === 'Not logged' ? '😊' : todayMood, sub: todayMood === 'Not logged' ? 'Log your mood' : 'Feeling good', screen: 'tracker', bg: 'bg-accent/15', iconColor: 'text-accent' },
           ].map((item, i) => (
             <motion.div key={item.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + i * 0.08 }} whileTap={{ scale: 0.96 }} className="cursor-pointer" onClick={() => onNavigate(item.screen)}>
+              transition={{ delay: 0.5 + i * 0.08 }} whileTap={{ scale: 0.96 }} className="cursor-pointer" onClick={() => onNavigate(item.screen)}
+              {...((item as any).tutorialId ? { 'data-tutorial': (item as any).tutorialId } : {})}>
               <Card className="p-4 border-0 shadow-md rounded-2xl h-full">
                 <div className="flex flex-col h-full">
                   <div className={`w-10 h-10 rounded-xl ${item.bg} flex items-center justify-center mb-2.5`}>
@@ -294,7 +295,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         )}
 
         {/* AI Assistant Card */}
-        <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
+        <motion.div data-tutorial="ai-card" initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
           whileTap={{ scale: 0.98 }} className="cursor-pointer" onClick={() => onNavigate('ai')}>
           <Card className="p-5 bg-gradient-to-br from-primary to-accent border-0 shadow-lg overflow-hidden relative rounded-3xl">
             <div className="absolute top-0 right-0 w-20 h-20 bg-primary-foreground/10 rounded-full -translate-y-10 translate-x-10" />
@@ -322,7 +323,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         {/* Lifestyle Section */}
         <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
           <h3 className="font-bold text-foreground mb-3 text-sm">Lifestyle & Wellness</h3>
-          <div className="grid grid-cols-4 gap-2.5">
+          <div data-tutorial="lifestyle-grid" className="grid grid-cols-4 gap-2.5">
             {[
               { icon: Apple, label: 'Diet Plan', screen: 'plans', bg: 'bg-primary/10', iconColor: 'text-foreground' },
               { icon: Dumbbell, label: 'Workout', screen: 'plans', bg: 'bg-primary/15', iconColor: 'text-primary' },
