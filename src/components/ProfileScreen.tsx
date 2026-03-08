@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Card } from './ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Switch } from './ui/switch';
-import { ChevronRight, Moon, Bell, Globe, Download, BookOpen, LogOut, Heart, Clock } from 'lucide-react';
+import { ChevronRight, Moon, Bell, Globe, Download, BookOpen, LogOut, Heart, Clock, GraduationCap } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 import { TopBar } from './TopBar';
@@ -12,9 +12,9 @@ import { Button } from './ui/button';
 type Language = 'en' | 'hi';
 const getLanguageName = (l: Language) => l === 'en' ? 'English' : 'हिंदी (Hindi)';
 
-interface ProfileScreenProps { onLogout: () => void; }
+interface ProfileScreenProps { onLogout: () => void; onNavigate?: (screen: string) => void; }
 
-export function ProfileScreen({ onLogout }: ProfileScreenProps) {
+export function ProfileScreen({ onLogout, onNavigate }: ProfileScreenProps) {
   const { user, settings, updateSettings, getStats, cycleEntries, weightEntries, chatMessages } = useApp();
   const stats = getStats();
   const [languageDialogOpen, setLanguageDialogOpen] = useState(false);
@@ -128,6 +128,13 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
         <div>
           <h3 className="mb-4 text-foreground font-semibold">About</h3>
           <Card className="rounded-3xl border-none shadow-sm overflow-hidden divide-y divide-border">
+            <button onClick={() => onNavigate?.('tutorial')} className="w-full p-4 flex items-center justify-between hover:bg-muted/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center"><GraduationCap className="w-5 h-5 text-primary" /></div>
+                <div className="text-left"><p className="text-sm text-foreground">App Tutorial</p><p className="text-xs text-muted-foreground">Replay the feature walkthrough</p></div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </button>
             <button className="w-full p-4 flex items-center justify-between hover:bg-muted/50"><p className="text-sm text-foreground">Terms of Service</p><ChevronRight className="w-5 h-5 text-muted-foreground" /></button>
             <button className="w-full p-4 flex items-center justify-between hover:bg-muted/50"><p className="text-sm text-foreground">Privacy Policy</p><ChevronRight className="w-5 h-5 text-muted-foreground" /></button>
             <button className="w-full p-4 flex items-center justify-between hover:bg-muted/50"><p className="text-sm text-foreground">About Herlyy</p><ChevronRight className="w-5 h-5 text-muted-foreground" /></button>
