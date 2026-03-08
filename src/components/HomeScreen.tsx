@@ -295,7 +295,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
         )}
 
         {/* AI Assistant Card */}
-        <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
+        <motion.div data-tutorial="ai-card" initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
           whileTap={{ scale: 0.98 }} className="cursor-pointer" onClick={() => onNavigate('ai')}>
           <Card className="p-5 bg-gradient-to-br from-primary to-accent border-0 shadow-lg overflow-hidden relative rounded-3xl">
             <div className="absolute top-0 right-0 w-20 h-20 bg-primary-foreground/10 rounded-full -translate-y-10 translate-x-10" />
