@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Card } from './ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Switch } from './ui/switch';
-import { ChevronRight, Moon, Bell, Globe, Download, BookOpen, LogOut, Heart, Clock } from 'lucide-react';
+import { ChevronRight, Moon, Bell, Globe, Download, BookOpen, LogOut, Heart, Clock, GraduationCap } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 import { TopBar } from './TopBar';
