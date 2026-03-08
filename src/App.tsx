@@ -18,6 +18,7 @@ import { ProfileScreen } from './components/ProfileScreen';
 import { DoctorsScreen } from './components/DoctorsScreen';
 import { CommunityScreen } from './components/CommunityScreen';
 import { ProgressChartsScreen } from './components/ProgressChartsScreen';
+import { AppTutorial } from './components/AppTutorial';
 import { BottomNav } from './components/BottomNav';
 import { AppProvider, useApp } from './contexts/AppContext';
 import { Toaster } from '@/components/ui/sonner';
@@ -32,8 +33,8 @@ function AppContent() {
   const [activeScreen, setActiveScreen] = useState<AppScreen>('home');
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(false);
 
-  // On mount, restore flow based on persisted state
   useEffect(() => {
     const seen = localStorage.getItem('sakhi_onboarding_seen');
     if (seen === 'true') setHasSeenOnboarding(true);
@@ -43,7 +44,6 @@ function AppContent() {
     if (flow === 'onboarding' && hasSeenOnboarding) setFlow('auth');
   }, [flow, hasSeenOnboarding]);
 
-  // Only auto-redirect to app on initial load if already authenticated (returning user)
   useEffect(() => {
     if (isAuthenticated && flow === 'splash') {
       setFlow('app');
@@ -73,17 +73,37 @@ function AppContent() {
   const handleQuestionnaireComplete = (profile: any) => {
     setHealthProfile(profile);
     localStorage.setItem('sakhi_questionnaire_done', 'true');
-    const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
-    if (!hasShownWelcome) {
-      setShowWelcome(true);
-      sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
+    // Show tutorial for new users
+    const hasSeenTutorial = localStorage.getItem('herlyy_tutorial_seen');
+    if (!hasSeenTutorial) {
+      setShowTutorial(true);
+    } else {
+      const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
+      if (!hasShownWelcome) {
+        setShowWelcome(true);
+        sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
+      }
     }
     setFlow('app');
   };
 
   const handleQuestionnaireSkip = () => {
     localStorage.setItem('sakhi_questionnaire_done', 'true');
+    const hasSeenTutorial = localStorage.getItem('herlyy_tutorial_seen');
+    if (!hasSeenTutorial) {
+      setShowTutorial(true);
+    }
     setFlow('app');
+  };
+
+  const handleTutorialComplete = () => {
+    localStorage.setItem('herlyy_tutorial_seen', 'true');
+    setShowTutorial(false);
+    const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
+    if (!hasShownWelcome) {
+      setShowWelcome(true);
+      sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
+    }
   };
 
   const handleLogout = () => {
@@ -93,12 +113,19 @@ function AppContent() {
     setActiveScreen('home');
   };
 
-  const handleNavigate = (screen: string) => setActiveScreen(screen as AppScreen);
+  const handleNavigate = (screen: string) => {
+    if (screen === 'tutorial') {
+      setShowTutorial(true);
+      return;
+    }
+    setActiveScreen(screen as AppScreen);
+  };
 
   if (flow === 'splash') return <SplashScreen onComplete={() => setFlow('onboarding')} />;
   if (flow === 'onboarding') return <OnboardingScreen onComplete={handleOnboardingComplete} />;
   if (flow === 'auth') return <AuthScreen onComplete={handleAuthComplete} />;
   if (flow === 'questionnaire') return <HealthQuestionnaireScreen onComplete={handleQuestionnaireComplete} onSkip={handleQuestionnaireSkip} />;
+  if (showTutorial) return <AppTutorial onComplete={handleTutorialComplete} />;
   if (showWelcome && user) return <WelcomeScreen userName={user.name} onComplete={() => setShowWelcome(false)} />;
 
   return (
@@ -114,7 +141,7 @@ function AppContent() {
           {activeScreen === 'reports' && <ReportsScreen />}
           {activeScreen === 'medications' && <MedicationScreen />}
           {activeScreen === 'subscription' && <SubscriptionScreen />}
-          {activeScreen === 'profile' && <ProfileScreen onLogout={handleLogout} />}
+          {activeScreen === 'profile' && <ProfileScreen onLogout={handleLogout} onNavigate={handleNavigate} />}
           {activeScreen === 'doctors' && <DoctorsScreen />}
           {activeScreen === 'community' && <CommunityScreen />}
           {activeScreen === 'lifestyle' && <LifestyleScreen onNavigate={handleNavigate} />}
