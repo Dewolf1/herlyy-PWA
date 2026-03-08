@@ -12,6 +12,7 @@ import { LifestyleScreen } from './components/LifestyleScreen';
 import { AIChatScreen } from './components/AIChatScreen';
 import { PlansScreen } from './components/PlansScreen';
 import { ReportsScreen } from './components/ReportsScreen';
+import { MedicationScreen } from './components/MedicationScreen';
 import { SubscriptionScreen } from './components/SubscriptionScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { DoctorsScreen } from './components/DoctorsScreen';
