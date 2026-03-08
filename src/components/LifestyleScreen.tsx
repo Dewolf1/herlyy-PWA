@@ -118,6 +118,7 @@ function PeriodMiniWidget({ cycleEntries, avgCycleLength, onTap }: { cycleEntrie
           transition={{ duration: 0.8 }} />
       </div>
     </Card>
+    </motion.div>
   );
 }
 
