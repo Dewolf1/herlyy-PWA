@@ -16,6 +16,7 @@ import { SubscriptionScreen } from './components/SubscriptionScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { DoctorsScreen } from './components/DoctorsScreen';
 import { CommunityScreen } from './components/CommunityScreen';
+import { ProgressChartsScreen } from './components/ProgressChartsScreen';
 import { BottomNav } from './components/BottomNav';
 import { AppProvider, useApp } from './contexts/AppContext';
 import { Toaster } from '@/components/ui/sonner';
