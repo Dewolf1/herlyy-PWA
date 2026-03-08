@@ -30,8 +30,8 @@ function AppContent() {
   const [activeScreen, setActiveScreen] = useState<AppScreen>('home');
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
-  const [isNewSignup, setIsNewSignup] = useState(false);
 
+  // On mount, restore flow based on persisted state
   useEffect(() => {
     const seen = localStorage.getItem('sakhi_onboarding_seen');
     if (seen === 'true') setHasSeenOnboarding(true);
@@ -41,22 +41,12 @@ function AppContent() {
     if (flow === 'onboarding' && hasSeenOnboarding) setFlow('auth');
   }, [flow, hasSeenOnboarding]);
 
+  // Only auto-redirect to app on initial load if already authenticated (returning user)
   useEffect(() => {
-    if (isAuthenticated && flow !== 'app' && flow !== 'questionnaire') {
-      const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
-      if (!hasShownWelcome) {
-        setShowWelcome(true);
-        sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
-      }
-      // If new signup and hasn't filled questionnaire, show it
-      const filledQuestionnaire = localStorage.getItem('sakhi_questionnaire_done');
-      if (isNewSignup && !filledQuestionnaire) {
-        setFlow('questionnaire');
-      } else {
-        setFlow('app');
-      }
+    if (isAuthenticated && flow === 'splash') {
+      setFlow('app');
     }
-  }, [isAuthenticated, flow, isNewSignup]);
+  }, []);
 
   const handleOnboardingComplete = () => {
     localStorage.setItem('sakhi_onboarding_seen', 'true');
@@ -65,10 +55,17 @@ function AppContent() {
   };
 
   const handleAuthComplete = (newSignup?: boolean) => {
-    if (newSignup) {
-      setIsNewSignup(true);
+    const filledQuestionnaire = localStorage.getItem('sakhi_questionnaire_done');
+    if (newSignup && !filledQuestionnaire) {
+      setFlow('questionnaire');
+    } else {
+      const hasShownWelcome = sessionStorage.getItem('sakhi_session_welcome_shown');
+      if (!hasShownWelcome) {
+        setShowWelcome(true);
+        sessionStorage.setItem('sakhi_session_welcome_shown', 'true');
+      }
+      setFlow('app');
     }
-    setFlow(newSignup ? 'questionnaire' : 'app');
   };
 
   const handleQuestionnaireComplete = (profile: any) => {
