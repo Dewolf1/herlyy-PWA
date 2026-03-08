@@ -133,6 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     wellnessReminders: { morning: true, afternoon: true, evening: true },
   });
   const [subscriptionTier, setSubscriptionTier] = useState<'free' | 'pro' | 'premium'>('free');
+  const [healthProfile, setHealthProfile] = useState<HealthProfile>({});
 
   useEffect(() => {
     const savedData = localStorage.getItem(STORAGE_KEY);
