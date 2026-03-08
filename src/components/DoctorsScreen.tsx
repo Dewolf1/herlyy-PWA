@@ -7,6 +7,7 @@ import { Stethoscope, Heart, Baby, Thermometer, Activity, Brain, Pill, Phone, Ma
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { toast } from 'sonner';
+import { BookingModal } from './BookingModal';
 
 const specialties = [
   { id: 'pcos', name: 'PCOS Specialists', icon: Heart, iconBg: 'bg-primary/10', iconColor: 'text-primary', description: 'Expert care for PCOS' },
