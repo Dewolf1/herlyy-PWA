@@ -4,13 +4,14 @@ import { Card } from './ui/card';
 import {
   Sparkles, Bell, Calendar, Heart, TrendingUp, Activity,
   Sun, Apple, Dumbbell, Brain, ChevronRight, Zap, Flower2,
-  Stethoscope, BookOpen, ShoppingBag, Smile, Music, Leaf
+  Stethoscope, BookOpen, ShoppingBag, Smile, Music, Leaf, Pill
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { MotivationalNudge } from './MotivationalNudge';
 import { DailyTrackers } from './DailyTrackers';
 import { StreakTracker } from './StreakTracker';
 import { HealthScoreWidget } from './HealthScoreWidget';
+import { NotificationCenter } from './NotificationCenter';
 import { initializeWellnessReminders } from '../utils/wellnessReminders';
 import { toast } from 'sonner';
 
