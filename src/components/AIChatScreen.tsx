@@ -29,7 +29,7 @@ export function AIChatScreen() {
   useEffect(() => {
     if (chatMessages.length === 0 && !hasShownWelcome) {
       setHasShownWelcome(true);
-      const timer = setTimeout(() => { addChatMessage({ text: "Namaste! 🌸 I'm Sakhi, your PCOS companion. How can I help you today?", sender: 'ai' }); }, 500);
+      const timer = setTimeout(() => { addChatMessage({ text: "Namaste! 🌸 I'm Herlyy AI, your PCOS wellness companion. How can I help you today?", sender: 'ai' }); }, 500);
       return () => clearTimeout(timer);
     }
   }, []);
