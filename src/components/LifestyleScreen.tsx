@@ -46,6 +46,77 @@ function TrackerModal({ open, onClose, title, icon, children }: {
   );
 }
 
+function PeriodMiniWidget({ cycleEntries, avgCycleLength }: { cycleEntries: any[]; avgCycleLength: number }) {
+  const periodInfo = useMemo(() => {
+    const periodEntry = cycleEntries.find(e => e.isPeriod);
+    if (!periodEntry) return null;
+    const lastDate = new Date(periodEntry.date);
+    const now = new Date();
+    const daysAgo = Math.floor((now.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
+    const nextDate = new Date(lastDate);
+    nextDate.setDate(nextDate.getDate() + avgCycleLength);
+    const daysUntil = Math.floor((nextDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    const phase = daysAgo <= 5 ? 'Period' : daysAgo <= 13 ? 'Follicular' : daysAgo <= 16 ? 'Ovulation' : 'Luteal';
+    const phaseEmoji = daysAgo <= 5 ? '🩸' : daysAgo <= 13 ? '🌱' : daysAgo <= 16 ? '🥚' : '🌙';
+    return {
+      lastDate: lastDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      daysAgo, daysUntil: Math.max(0, daysUntil),
+      nextDate: nextDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      phase, phaseEmoji,
+      cycleDay: daysAgo + 1,
+    };
+  }, [cycleEntries, avgCycleLength]);
+
+  if (!periodInfo) {
+    return (
+      <Card className="p-4 rounded-2xl border-0 shadow-sm bg-primary/10">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+            <Calendar className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-foreground">Start tracking your cycle</p>
+            <p className="text-[10px] text-muted-foreground">Log your period to get predictions</p>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="p-4 rounded-2xl border-0 shadow-sm overflow-hidden relative">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
+            <span className="text-xl">{periodInfo.phaseEmoji}</span>
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-bold text-foreground">{periodInfo.phase} Phase</p>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-lavender/20 text-secondary font-medium">
+                Day {periodInfo.cycleDay}
+              </span>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              Last: {periodInfo.lastDate} · Next: ~{periodInfo.nextDate}
+            </p>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="text-lg font-bold text-primary">{periodInfo.daysUntil}</p>
+          <p className="text-[9px] text-muted-foreground">days to go</p>
+        </div>
+      </div>
+      {/* Mini cycle bar */}
+      <div className="mt-3 w-full h-1.5 bg-muted rounded-full overflow-hidden">
+        <motion.div className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
+          animate={{ width: `${Math.min((periodInfo.cycleDay / avgCycleLength) * 100, 100)}%` }}
+          transition={{ duration: 0.8 }} />
+      </div>
+    </Card>
+  );
+}
+
 export function LifestyleScreen() {
   const { cycleEntries, getStats } = useApp();
   const stats = getStats();
