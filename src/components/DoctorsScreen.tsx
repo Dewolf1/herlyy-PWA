@@ -181,7 +181,7 @@ export function DoctorsScreen() {
                           </div>
                         </div>
                       </div>
-                      <Button className="w-full mt-3 rounded-xl h-10" onClick={() => toast.success(`Booking with ${doctor.name}...`)}>
+                      <Button className="w-full mt-3 rounded-xl h-10" onClick={() => setBookingDoctor(doctor)}>
                         <Phone className="w-4 h-4 mr-2" />Book Consultation
                       </Button>
                     </Card>
