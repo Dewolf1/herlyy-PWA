@@ -69,17 +69,20 @@ function PeriodMiniWidget({ cycleEntries, avgCycleLength, onTap }: { cycleEntrie
 
   if (!periodInfo) {
     return (
-      <Card className="p-4 rounded-2xl border-0 shadow-sm bg-primary/10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-            <Calendar className="w-5 h-5 text-primary" />
+      <motion.div whileTap={{ scale: 0.97 }} onClick={onTap} className="cursor-pointer">
+        <Card className="p-4 rounded-2xl border-0 shadow-sm bg-primary/10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+              <Calendar className="w-5 h-5 text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium text-foreground">Start tracking your cycle</p>
+              <p className="text-[10px] text-muted-foreground">Tap to log your period & get predictions</p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </div>
-          <div>
-            <p className="text-sm font-medium text-foreground">Start tracking your cycle</p>
-            <p className="text-[10px] text-muted-foreground">Log your period to get predictions</p>
-          </div>
-        </div>
-      </Card>
+        </Card>
+      </motion.div>
     );
   }
 
