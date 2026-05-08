@@ -1,7 +1,35 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
+import { syncService } from '../services/syncService';
+
+export interface SymptomEntry {
+  id: string;
+  date: string;
+  cycleDay: number;
+  mood?: string;
+  cramps: number; // 1-5
+  cravings: boolean;
+  sleepHours: number;
+  stressLevel: number; // 1-5
+  acne: boolean;
+  energyLevel: number; // 1-5
+}
+
+export interface InsightEntry {
+  id: string;
+  date: string;
+  insightText: string;
+  phase: string;
+  type: 'daily' | 'pattern' | 'hormone';
+}
 
 export interface HealthProfile {
   lastPeriodDate?: string;
+  averageCycleLength?: number;
+  averagePeriodDuration?: number;
+  isPregnant?: 'yes' | 'no' | 'not_sure';
+  pregnancyWeek?: number;
+  pcosSymptoms?: string[];
+  menstrualFlow?: 'light' | 'moderate' | 'heavy';
   hasPCOS?: 'yes' | 'no' | 'not_sure';
   cycleRegularity?: 'regular' | 'irregular' | 'very_irregular';
   fertilityGoal?: 'trying' | 'not_trying' | 'not_sure';
@@ -9,6 +37,14 @@ export interface HealthProfile {
   height?: number;
   age?: number;
   concerns?: string[];
+  userCategory?: 'regular' | 'pcos' | 'pregnant' | 'fertility';
+}
+
+export interface PeriodConfirmation {
+  expectedDate: string;
+  confirmedDate?: string;
+  delayDays: number;
+  dismissed: boolean;
 }
 
 export interface User {
@@ -16,6 +52,7 @@ export interface User {
   email: string;
   avatar?: string;
   joinDate: string;
+  uid?: string;
 }
 
 export interface CycleEntry {
@@ -58,6 +95,12 @@ export interface Assessment {
   answers: Record<string, string>;
 }
 
+export interface HabitCompletionEntry {
+  habitId: string;
+  date: string;
+  completed: boolean;
+}
+
 interface AppSettings {
   darkMode: boolean;
   notifications: boolean;
@@ -97,6 +140,18 @@ interface AppContextType {
   setSubscriptionTier: (tier: 'free' | 'pro' | 'premium') => void;
   healthProfile: HealthProfile;
   setHealthProfile: (profile: HealthProfile) => void;
+  symptomEntries: SymptomEntry[];
+  addSymptomEntry: (entry: SymptomEntry) => void;
+  getSymptomEntries: () => SymptomEntry[];
+  insights: InsightEntry[];
+  addInsight: (entry: InsightEntry) => void;
+  getInsights: () => InsightEntry[];
+  habitCompletions: HabitCompletionEntry[];
+  addHabitCompletion: (entry: HabitCompletionEntry) => void;
+  getHabitCompletions: () => HabitCompletionEntry[];
+  periodConfirmations: PeriodConfirmation[];
+  addPeriodConfirmation: (entry: PeriodConfirmation) => void;
+  getPendingConfirmation: () => PeriodConfirmation | undefined;
   getStats: () => {
     daysTracked: number;
     totalChats: number;
@@ -104,6 +159,7 @@ interface AppContextType {
     currentWeight: number;
     avgCycleLength: number;
   };
+  restoreData: (data: any) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -134,6 +190,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
   const [subscriptionTier, setSubscriptionTier] = useState<'free' | 'pro' | 'premium'>('free');
   const [healthProfile, setHealthProfile] = useState<HealthProfile>({});
+  const [symptomEntries, setSymptomEntries] = useState<SymptomEntry[]>([]);
+  const [insights, setInsights] = useState<InsightEntry[]>([]);
+  const [habitCompletions, setHabitCompletions] = useState<HabitCompletionEntry[]>([]);
+  const [periodConfirmations, setPeriodConfirmations] = useState<PeriodConfirmation[]>([]);
 
   useEffect(() => {
     const savedData = localStorage.getItem(STORAGE_KEY);
@@ -149,16 +209,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (data.settings) setSettings(data.settings);
         if (data.subscriptionTier) setSubscriptionTier(data.subscriptionTier);
         if (data.healthProfile) setHealthProfile(data.healthProfile);
+        if (data.symptomEntries) setSymptomEntries(data.symptomEntries);
+        if (data.insights) setInsights(data.insights);
+        if (data.habitCompletions) setHabitCompletions(data.habitCompletions);
+        if (data.periodConfirmations) setPeriodConfirmations(data.periodConfirmations);
       } catch (error) {
         console.error('Error loading data:', error);
       }
     }
   }, []);
 
+  const isRestoring = useRef(false);
+
   useEffect(() => {
-    const data = { user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile };
+    if (isRestoring.current) return;
+    const data = { user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile, symptomEntries, insights, habitCompletions, periodConfirmations };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile]);
+    
+    if (user?.uid) {
+      const { user: _, ...syncData } = data;
+      syncService.syncToCloud(user.uid, syncData).catch(err => console.error('Sync failed', err));
+    }
+  }, [user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile, symptomEntries, insights, habitCompletions, periodConfirmations]);
+
+  const restoreData = (data: any) => {
+    isRestoring.current = true;
+    if (data.cycleEntries) setCycleEntries(data.cycleEntries);
+    if (data.weightEntries) setWeightEntries(data.weightEntries);
+    if (data.chatMessages) setChatMessages(data.chatMessages);
+    if (data.reports) setReports(data.reports);
+    if (data.assessments) setAssessments(data.assessments);
+    if (data.settings) setSettings(data.settings);
+    if (data.subscriptionTier) setSubscriptionTier(data.subscriptionTier);
+    if (data.healthProfile) setHealthProfile(data.healthProfile);
+    if (data.symptomEntries) setSymptomEntries(data.symptomEntries);
+    if (data.insights) setInsights(data.insights);
+    if (data.habitCompletions) setHabitCompletions(data.habitCompletions);
+    if (data.periodConfirmations) setPeriodConfirmations(data.periodConfirmations);
+    
+    setTimeout(() => {
+      isRestoring.current = false;
+      // Trigger a save to localStorage after restoring
+      const freshData = { user, ...data };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(freshData));
+    }, 100);
+  };
 
   useEffect(() => {
     if (settings.darkMode) {
@@ -215,6 +310,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings(prev => ({ ...prev, ...newSettings }));
   };
 
+  const addSymptomEntry = (entry: SymptomEntry) => {
+    setSymptomEntries(prev => {
+      const filtered = prev.filter(e => e.date !== entry.date);
+      return [...filtered, entry].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    });
+  };
+  const getSymptomEntries = () => symptomEntries;
+
+  const addInsight = (entry: InsightEntry) => {
+    setInsights(prev => [entry, ...prev]);
+  };
+  const getInsights = () => insights;
+
+  const addHabitCompletion = (entry: HabitCompletionEntry) => {
+    setHabitCompletions(prev => {
+      const filtered = prev.filter(e => !(e.habitId === entry.habitId && e.date === entry.date));
+      return [...filtered, entry];
+    });
+  };
+  const getHabitCompletions = () => habitCompletions;
+
+  const addPeriodConfirmation = (entry: PeriodConfirmation) => {
+    setPeriodConfirmations(prev => {
+      const filtered = prev.filter(e => e.expectedDate !== entry.expectedDate);
+      return [...filtered, entry].sort((a, b) => new Date(b.expectedDate).getTime() - new Date(a.expectedDate).getTime());
+    });
+  };
+
+  const getPendingConfirmation = (): PeriodConfirmation | undefined => {
+    const today = new Date().toISOString().split('T')[0];
+    return periodConfirmations.find(e => !e.confirmedDate && !e.dismissed && e.expectedDate <= today);
+  };
+
   const getStats = () => {
     const daysTracked = cycleEntries.length;
     const totalChats = chatMessages.filter(m => m.sender === 'user').length;
@@ -244,7 +372,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       settings, updateSettings,
       subscriptionTier, setSubscriptionTier,
       healthProfile, setHealthProfile,
+      symptomEntries, addSymptomEntry, getSymptomEntries,
+      insights, addInsight, getInsights,
+      habitCompletions, addHabitCompletion, getHabitCompletions,
+      periodConfirmations, addPeriodConfirmation, getPendingConfirmation,
       getStats,
+      restoreData,
     }}>
       {children}
     </AppContext.Provider>

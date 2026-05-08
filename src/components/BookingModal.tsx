@@ -110,7 +110,7 @@ export function BookingModal({ doctor, onClose }: Props) {
             </div>
           </div>
 
-          <div className="p-6">
+          <div className="p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
             {step === 'schedule' && (
               <div className="space-y-5">
                 {/* Consultation Type */}

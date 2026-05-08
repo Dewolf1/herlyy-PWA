@@ -7,12 +7,17 @@ import { Card } from './ui/card';
 import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 import { Heart, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { auth } from '../lib/firebase';
+import { GoogleAuthProvider, signInWithPopup, signInWithCredential } from 'firebase/auth';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import { Capacitor } from '@capacitor/core';
+import { syncService } from '../services/syncService';
 
 interface AuthScreenProps { onComplete: (isNewSignup?: boolean) => void; }
 type AuthView = 'login' | 'signup' | 'forgot';
 
 export function AuthScreen({ onComplete }: AuthScreenProps) {
-  const { setUser } = useApp();
+  const { setUser, restoreData } = useApp();
   const [view, setView] = useState<AuthView>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,6 +46,53 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
     }
     setIsLoading(false);
     onComplete(false);
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      setIsLoading(true);
+      let user;
+
+      if (Capacitor.isNativePlatform()) {
+        const result = await FirebaseAuthentication.signInWithGoogle();
+        if (result.credential?.idToken) {
+          const credential = GoogleAuthProvider.credential(result.credential.idToken);
+          const authResult = await signInWithCredential(auth, credential);
+          user = authResult.user;
+        } else {
+          throw new Error('No idToken from Google Sign In');
+        }
+      } else {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        user = result.user;
+      }
+      
+      try {
+        const cloudData = await syncService.syncFromCloud(user.uid);
+        if (cloudData) {
+          restoreData(cloudData);
+        }
+      } catch (err) {
+        console.error('Failed to restore from cloud', err);
+      }
+      
+      setUser({
+        name: user.displayName || 'User',
+        email: user.email || '',
+        avatar: user.photoURL || undefined,
+        joinDate: new Date().toISOString(),
+        uid: user.uid
+      });
+      
+      toast.success(`Welcome to Herlyy, ${user.displayName || 'Beautiful'}! 🌸`);
+      onComplete(false); // We can just pass false, or true if we want them to go through questionnaire
+    } catch (error) {
+      console.error('Google sign in error:', error);
+      toast.error('Failed to sign in with Google');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -110,6 +162,26 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
                 ) : (
                   <>{view === 'login' && 'Sign In'}{view === 'signup' && 'Create Account'}{view === 'forgot' && 'Send Reset Link'}</>
                 )}
+              </Button>
+              
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-muted" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+                </div>
+              </div>
+
+              <Button 
+                type="button" 
+                variant="outline" 
+                className="w-full rounded-xl h-12 text-base font-semibold bg-background" 
+                onClick={handleGoogleSignIn}
+                disabled={isLoading}
+              >
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5 mr-2" />
+                Google
               </Button>
             </form>
             <div className="mt-6 text-center">

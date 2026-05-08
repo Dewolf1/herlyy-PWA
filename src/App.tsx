@@ -18,14 +18,18 @@ import { ProfileScreen } from './components/ProfileScreen';
 import { DoctorsScreen } from './components/DoctorsScreen';
 import { CommunityScreen } from './components/CommunityScreen';
 import { ProgressChartsScreen } from './components/ProgressChartsScreen';
+import { CycleIntelligenceDashboard } from './components/CycleIntelligenceDashboard';
 import { AppTutorial } from './components/AppTutorial';
 import { BottomNav } from './components/BottomNav';
 import { AppProvider, useApp } from './contexts/AppContext';
 import { Toaster } from '@/components/ui/sonner';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import './styles/globals.css';
 
 type AppFlow = 'splash' | 'onboarding' | 'auth' | 'questionnaire' | 'app';
-type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle' | 'progress' | 'medications';
+type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle' | 'progress' | 'medications' | 'intelligence';
 
 function AppContent() {
   const { isAuthenticated, setUser, user, setHealthProfile } = useApp();
@@ -48,6 +52,36 @@ function AppContent() {
     if (isAuthenticated && flow === 'splash') {
       setFlow('app');
     }
+  }, []);
+
+  useEffect(() => {
+    const initNative = async () => {
+      if (Capacitor.isNativePlatform()) {
+        try {
+          await StatusBar.setStyle({ style: Style.Dark });
+          // Note: Configure status bar appearance as appropriate for your design
+        } catch (e) {
+          console.log('StatusBar not available', e);
+        }
+
+        CapacitorApp.addListener('backButton', () => {
+          setActiveScreen((prev) => {
+            if (prev !== 'home') {
+              return 'home';
+            }
+            CapacitorApp.exitApp();
+            return prev;
+          });
+        });
+      }
+    };
+    initNative();
+
+    return () => {
+      if (Capacitor.isNativePlatform()) {
+        CapacitorApp.removeAllListeners();
+      }
+    };
   }, []);
 
   const handleOnboardingComplete = () => {
@@ -135,9 +169,9 @@ function AppContent() {
   if (showWelcome && user) return <WelcomeScreen userName={user.name} onComplete={() => setShowWelcome(false)} />;
 
   return (
-    <div className="min-h-screen bg-[var(--muted)] flex items-center justify-center p-2 sm:p-4">
-      <div className="w-full sm:w-[390px] h-screen sm:h-[844px] bg-[var(--background)] sm:rounded-[3rem] shadow-2xl overflow-hidden relative">
-        <div className="h-full overflow-y-auto">
+    <div className="min-h-screen bg-[var(--background)] w-full overflow-hidden relative pt-[var(--safe-area-top)] pb-[var(--safe-area-bottom)]">
+      <div className="w-full h-full overflow-hidden flex flex-col relative">
+        <div className="flex-1 overflow-y-auto">
           {activeScreen === 'home' && <HomeScreen onNavigate={handleNavigate} />}
           {activeScreen === 'assessment' && <AssessmentScreen />}
           {activeScreen === 'tracker' && <CycleTrackerScreen />}
@@ -152,6 +186,7 @@ function AppContent() {
           {activeScreen === 'community' && <CommunityScreen />}
           {activeScreen === 'lifestyle' && <LifestyleScreen onNavigate={handleNavigate} />}
           {activeScreen === 'progress' && <ProgressChartsScreen />}
+          {activeScreen === 'intelligence' && <CycleIntelligenceDashboard onBack={() => setActiveScreen('home')} />}
         </div>
         <BottomNav activeTab={activeScreen} onTabChange={(tab) => setActiveScreen(tab as AppScreen)} />
       </div>

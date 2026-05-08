@@ -142,6 +142,24 @@ export function ProfileScreen({ onLogout, onNavigate }: ProfileScreenProps) {
           </Card>
         </div>
 
+        <div>
+          <h3 className="mb-4 text-foreground font-semibold">Assessments</h3>
+          <Card className="rounded-3xl border-none shadow-sm overflow-hidden divide-y divide-border">
+            <button onClick={() => {
+              if (confirm('Are you sure you want to retake the initial health questionnaire? This will reset your profile insights.')) {
+                localStorage.removeItem('sakhi_questionnaire_done');
+                window.location.reload();
+              }
+            }} className="w-full p-4 flex items-center justify-between hover:bg-muted/50">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-secondary/10 flex items-center justify-center"><BookOpen className="w-5 h-5 text-secondary" /></div>
+                <div className="text-left"><p className="text-sm text-foreground">Retake Questionnaire</p><p className="text-xs text-muted-foreground">Update your health profile</p></div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </button>
+          </Card>
+        </div>
+
         <button onClick={handleLogout} className="w-full p-4 rounded-2xl bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors flex items-center justify-center gap-2">
           <LogOut className="w-5 h-5" /><span>Logout</span>
         </button>

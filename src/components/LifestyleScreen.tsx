@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -6,7 +6,8 @@ import { Progress } from './ui/progress';
 import {
   Footprints, Flame, Moon, Droplets, Apple, Dumbbell, Leaf, Music,
   Plus, Minus, Check, X, Timer, Heart, Smile, Frown, Meh, Calendar,
-  Sun, Cloud, Zap, BookOpen, ChevronRight, Trophy, Star, Target
+  Sun, Cloud, Zap, BookOpen, ChevronRight, Trophy, Star, Target,
+  Play, Pause, Volume2, VolumeX
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useApp } from '../contexts/AppContext';
@@ -165,20 +166,92 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
     { emoji: '🥰', label: 'Loved', color: 'bg-primary/20' },
   ];
 
+  const [meditationDuration, setMeditationDuration] = useState(5);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [selectedSound, setSelectedSound] = useState<string>('rain');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const ambientSounds = [
+    { id: 'rain', label: 'Rain', emoji: '🌧️' },
+    { id: 'ocean', label: 'Ocean', emoji: '🌊' },
+    { id: 'forest', label: 'Forest', emoji: '🌲' },
+    { id: 'singing_bowl', label: 'Bowl', emoji: '🔔' },
+  ];
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, []);
+
   const startMeditation = () => {
     setMeditationRunning(true);
+    setMeditationMinutes(0);
     toast('🧘 Meditation started. Close your eyes and breathe deeply.', { duration: 3000 });
-    const interval = setInterval(() => {
-      setMeditationMinutes(prev => {
-        const next = prev + 1;
-        if (next >= 15) {
-          clearInterval(interval);
+
+    // Create oscillator-based ambient sound (works offline)
+    try {
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = selectedSound === 'singing_bowl' ? 'sine' : 'triangle';
+      osc.frequency.value = selectedSound === 'rain' ? 200 : selectedSound === 'ocean' ? 120 : selectedSound === 'forest' ? 280 : 432;
+      gain.gain.value = 0.05;
+      // Add gentle LFO for natural feel
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.15;
+      lfoGain.gain.value = 30;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      lfo.start();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setIsAudioPlaying(true);
+
+      const endTime = Date.now() + meditationDuration * 60 * 1000;
+      timerRef.current = setInterval(() => {
+        const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 60000));
+        setMeditationMinutes(meditationDuration - remaining);
+        if (Date.now() >= endTime) {
+          osc.stop();
+          lfo.stop();
+          ctx.close();
+          clearInterval(timerRef.current!);
           setMeditationRunning(false);
-          toast.success('🙏 Great session! 15 minutes completed.');
+          setIsAudioPlaying(false);
+          setMeditationMinutes(meditationDuration);
+          toast.success(`🙏 Great session! ${meditationDuration} minutes completed.`);
         }
-        return next;
-      });
-    }, 60000); // real minute
+      }, 1000);
+
+      // Store cleanup ref
+      audioRef.current = { pause: () => { osc.stop(); lfo.stop(); ctx.close(); }, src: '' } as any;
+    } catch {
+      // Fallback: timer only
+      const endTime = Date.now() + meditationDuration * 60 * 1000;
+      timerRef.current = setInterval(() => {
+        const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 60000));
+        setMeditationMinutes(meditationDuration - remaining);
+        if (Date.now() >= endTime) {
+          clearInterval(timerRef.current!);
+          setMeditationRunning(false);
+          setMeditationMinutes(meditationDuration);
+          toast.success(`🙏 Great session! ${meditationDuration} minutes completed.`);
+        }
+      }, 1000);
+    }
+  };
+
+  const stopMeditation = () => {
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    setMeditationRunning(false);
+    setIsAudioPlaying(false);
+    toast('Meditation paused 🧘');
   };
 
   return (
@@ -349,34 +422,98 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
 
           {/* WELLNESS TAB */}
           <TabsContent value="wellness" className="space-y-4">
-            {/* Meditation */}
+            {/* Meditation with Music */}
             <Card className="p-5 rounded-2xl border-0 shadow-sm bg-gradient-to-br from-lavender/20 to-primary/10">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-11 h-11 rounded-2xl bg-lavender/30 flex items-center justify-center">
                   <Music className="w-5 h-5 text-secondary" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-foreground">Meditation</h4>
-                  <p className="text-xs text-muted-foreground">{meditationMinutes} min today</p>
+                  <h4 className="text-sm font-bold text-foreground">Meditation & Music</h4>
+                  <p className="text-xs text-muted-foreground">
+                    {meditationRunning ? `${meditationMinutes}/${meditationDuration} min` : `${meditationMinutes} min today`}
+                  </p>
                 </div>
               </div>
-              <div className="flex gap-2">
-                {[5, 10, 15].map(min => (
-                  <motion.button key={min} whileTap={{ scale: 0.95 }}
-                    onClick={() => { setMeditationMinutes(min); toast.success(`${min} min meditation logged 🧘`); }}
-                    className="flex-1 py-3 rounded-xl bg-card/80 text-center text-xs font-medium text-foreground shadow-sm">
-                    {min} min
-                  </motion.button>
-                ))}
+
+              {/* Sound Selection */}
+              <div className="mb-3">
+                <p className="text-[10px] text-muted-foreground mb-2 font-medium">Ambient Sound</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {ambientSounds.map(sound => (
+                    <motion.button key={sound.id} whileTap={{ scale: 0.92 }}
+                      onClick={() => setSelectedSound(sound.id)}
+                      className={`py-2.5 rounded-xl text-center transition-all ${
+                        selectedSound === sound.id
+                          ? 'bg-secondary/25 ring-2 ring-secondary/40 shadow-sm'
+                          : 'bg-card/80 hover:bg-card'
+                      }`}>
+                      <span className="text-lg block">{sound.emoji}</span>
+                      <span className="text-[9px] font-medium text-foreground mt-0.5 block">{sound.label}</span>
+                    </motion.button>
+                  ))}
+                </div>
               </div>
+
+              {/* Duration Selection */}
+              <div className="mb-3">
+                <p className="text-[10px] text-muted-foreground mb-2 font-medium">Duration</p>
+                <div className="flex gap-2">
+                  {[3, 5, 10, 15].map(min => (
+                    <motion.button key={min} whileTap={{ scale: 0.95 }}
+                      onClick={() => !meditationRunning && setMeditationDuration(min)}
+                      className={`flex-1 py-2.5 rounded-xl text-center text-xs font-medium transition-all ${
+                        meditationDuration === min
+                          ? 'bg-secondary text-secondary-foreground shadow-sm'
+                          : 'bg-card/80 text-foreground'
+                      }`}>
+                      {min} min
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Progress Bar */}
+              {meditationRunning && (
+                <div className="mb-3">
+                  <div className="w-full h-2 bg-card rounded-full overflow-hidden">
+                    <motion.div
+                      className="h-full bg-gradient-to-r from-secondary to-primary rounded-full"
+                      animate={{ width: `${(meditationMinutes / meditationDuration) * 100}%` }}
+                      transition={{ duration: 0.5 }}
+                    />
+                  </div>
+                  <div className="flex justify-between mt-1">
+                    <span className="text-[10px] text-muted-foreground">{meditationMinutes} min</span>
+                    <span className="text-[10px] text-muted-foreground">{meditationDuration} min</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Start / Stop Button */}
               <motion.button whileTap={{ scale: 0.97 }}
-                onClick={startMeditation} disabled={meditationRunning}
-                className="w-full mt-3 py-3 rounded-xl bg-secondary text-secondary-foreground text-sm font-medium disabled:opacity-50">
-                {meditationRunning ? '🧘 In Progress...' : '▶ Start Session'}
+                onClick={meditationRunning ? stopMeditation : startMeditation}
+                className={`w-full py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all ${
+                  meditationRunning
+                    ? 'bg-accent/20 text-accent-foreground'
+                    : 'bg-secondary text-secondary-foreground'
+                }`}>
+                {meditationRunning ? (
+                  <><Pause className="w-4 h-4" /> Pause Session</>
+                ) : (
+                  <><Play className="w-4 h-4" /> Start {meditationDuration} Min Session</>
+                )}
               </motion.button>
+
+              {isAudioPlaying && (
+                <div className="flex items-center justify-center gap-2 mt-2">
+                  <Volume2 className="w-3 h-3 text-secondary animate-pulse" />
+                  <span className="text-[10px] text-secondary font-medium">Playing {ambientSounds.find(s => s.id === selectedSound)?.label} sounds</span>
+                </div>
+              )}
             </Card>
 
-            {/* Yoga */}
+            {/* Yoga Poses with Visual Cards */}
             <Card className="p-5 rounded-2xl border-0 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
@@ -384,26 +521,32 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
                     <Leaf className="w-5 h-5 text-foreground" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-foreground">Yoga for PCOS</h4>
-                    <p className="text-xs text-muted-foreground">Recommended poses</p>
+                    <h4 className="text-sm font-bold text-foreground">Yoga Poses</h4>
+                    <p className="text-xs text-muted-foreground">Hormone-balancing routines</p>
                   </div>
                 </div>
               </div>
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 {[
-                  { name: 'Butterfly Pose', duration: '3 min', benefit: 'Improves pelvic blood flow' },
-                  { name: 'Bridge Pose', duration: '2 min', benefit: 'Strengthens core & hips' },
-                  { name: 'Cobra Pose', duration: '2 min', benefit: 'Reduces stress hormones' },
-                  { name: 'Child\'s Pose', duration: '3 min', benefit: 'Calms nervous system' },
+                  { name: 'Butterfly Pose', emoji: '🦋', duration: '3 min', benefit: 'Improves pelvic blood flow', color: 'from-primary/15 to-primary/5', steps: 'Sit, join soles of feet, flap knees gently' },
+                  { name: 'Bridge Pose', emoji: '🌉', duration: '2 min', benefit: 'Strengthens core & hips', color: 'from-secondary/15 to-secondary/5', steps: 'Lie back, bend knees, lift hips up' },
+                  { name: 'Cobra Pose', emoji: '🐍', duration: '2 min', benefit: 'Reduces stress hormones', color: 'from-accent/15 to-accent/5', steps: 'Lie face down, press up through arms' },
+                  { name: 'Child\'s Pose', emoji: '🧒', duration: '3 min', benefit: 'Calms nervous system', color: 'from-lavender/20 to-lavender/5', steps: 'Kneel, fold forward, arms extended' },
+                  { name: 'Cat-Cow', emoji: '🐱', duration: '2 min', benefit: 'Spine flexibility & flow', color: 'from-mint/20 to-mint/5', steps: 'On all fours, arch & round spine' },
+                  { name: 'Legs Up Wall', emoji: '🦵', duration: '5 min', benefit: 'Reduces bloating & fatigue', color: 'from-primary/10 to-accent/5', steps: 'Lie back, rest legs up against wall' },
                 ].map((pose, i) => (
                   <motion.div key={pose.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    className="flex items-center justify-between p-3 bg-muted/40 rounded-xl">
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{pose.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{pose.benefit}</p>
+                    transition={{ delay: i * 0.06 }} whileTap={{ scale: 0.96 }}
+                    className="cursor-pointer">
+                    <div className={`p-3.5 rounded-2xl bg-gradient-to-br ${pose.color} relative overflow-hidden`}>
+                      <span className="text-3xl block mb-2">{pose.emoji}</span>
+                      <p className="text-xs font-bold text-foreground leading-tight">{pose.name}</p>
+                      <p className="text-[9px] text-muted-foreground mt-0.5 leading-snug">{pose.steps}</p>
+                      <div className="flex items-center justify-between mt-2">
+                        <span className="text-[9px] text-muted-foreground">{pose.benefit}</span>
+                      </div>
+                      <span className="absolute top-2 right-2 text-[9px] text-primary font-bold bg-primary/10 px-1.5 py-0.5 rounded-md">{pose.duration}</span>
                     </div>
-                    <span className="text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-lg">{pose.duration}</span>
                   </motion.div>
                 ))}
               </div>

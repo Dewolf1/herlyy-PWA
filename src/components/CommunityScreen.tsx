@@ -33,6 +33,15 @@ interface CommunityPost {
   image?: string;
 }
 
+// Subgroup definitions
+const subgroups = [
+  { id: 'all', label: 'All', emoji: '🌏', category: undefined },
+  { id: 'pcos', label: 'PCOS Warriors', emoji: '💪', category: 'pcos' as const },
+  { id: 'pregnant', label: 'Expecting Moms', emoji: '🤰', category: 'pregnant' as const },
+  { id: 'fertility', label: 'Trying to Conceive', emoji: '🌸', category: 'fertility' as const },
+  { id: 'general', label: 'General Wellness', emoji: '✨', category: 'regular' as const },
+];
+
 const initialPosts: CommunityPost[] = [
   {
     id: 1, author: { name: 'Priya Sharma', avatar: '👩', badge: '🌟', streak: 15 },
@@ -46,7 +55,7 @@ const initialPosts: CommunityPost[] = [
   {
     id: 2, author: { name: 'Ananya Reddy', avatar: '👧', streak: 7 },
     content: "Anyone else struggling with irregular periods? Would love to hear what worked for you. Started tracking my cycle and it's been really helpful! 🌸",
-    timestamp: '5 hours ago', likes: 18, isLiked: true, isSaved: false, tags: ['Question', 'Cycle Tracking'],
+    timestamp: '5 hours ago', likes: 18, isLiked: true, isSaved: false, tags: ['Question', 'Cycle Tracking', 'PCOS'],
     comments: [
       { id: 1, author: 'Meera', avatar: '👩‍🦰', text: 'Yoga and stress management helped me a lot! Try butterfly pose daily 🧘‍♀️', timestamp: '3h ago', likes: 5, isLiked: false },
       { id: 2, author: 'Sneha', avatar: '👱‍♀️', text: 'My doctor recommended inositol supplements. Game changer!', timestamp: '2h ago', likes: 8, isLiked: false },
@@ -64,17 +73,31 @@ const initialPosts: CommunityPost[] = [
   {
     id: 4, author: { name: 'Sneha Gupta', avatar: '👱‍♀️', streak: 3 },
     content: 'Just had my first consultation with a PCOS specialist through Herlyy. The doctor was amazing and really understanding! Highly recommend! 🙏',
-    timestamp: '2 days ago', likes: 32, isLiked: false, isSaved: false, tags: ['Doctor', 'Treatment'],
+    timestamp: '2 days ago', likes: 32, isLiked: false, isSaved: false, tags: ['Doctor', 'Treatment', 'PCOS'],
     comments: [],
   },
   {
     id: 5, author: { name: 'Meera Iyer', avatar: '👩‍🦰', badge: '🏆', streak: 45 },
     content: 'Morning yoga has been a game-changer for managing my PCOS symptoms! 🧘‍♀️ Here\'s my 10-min routine:\n\n1. Butterfly Pose - 2 min\n2. Bridge Pose - 2 min\n3. Cobra Pose - 2 min\n4. Child\'s Pose - 2 min\n5. Deep breathing - 2 min\n\nWho else is into yoga? ☀️',
-    timestamp: '3 days ago', likes: 38, isLiked: false, isSaved: false, tags: ['Yoga', 'Wellness', 'Tips'],
+    timestamp: '3 days ago', likes: 38, isLiked: false, isSaved: false, tags: ['Yoga', 'Wellness', 'Tips', 'PCOS'],
     comments: [
       { id: 1, author: 'Ananya', avatar: '👧', text: 'Saving this! Thank you so much! 🙏', timestamp: '2d ago', likes: 6, isLiked: false },
       { id: 2, author: 'Kavita', avatar: '👩‍💼', text: 'Butterfly pose is my favorite! Great list.', timestamp: '2d ago', likes: 4, isLiked: false },
     ],
+  },
+  {
+    id: 6, author: { name: 'Neha Kapoor', avatar: '🤰', badge: '🌈', streak: 20 },
+    content: 'Entering my 3rd trimester! 🎉 The prenatal yoga has been amazing for back pain. Any tips for dealing with swollen feet? Also loving the pregnancy tracker on Herlyy! 💗',
+    timestamp: '6 hours ago', likes: 28, isLiked: false, isSaved: false, tags: ['Pregnancy', 'Tips', 'Yoga'],
+    comments: [
+      { id: 1, author: 'Divya', avatar: '👩‍🍳', text: 'Elevate your feet whenever you can! Cold water soaks help too 🧊', timestamp: '5h ago', likes: 4, isLiked: false },
+    ],
+  },
+  {
+    id: 7, author: { name: 'Riya Sen', avatar: '👩‍🎓', streak: 10 },
+    content: 'BBT tracking finally showing a clear pattern! 📈 Seeing consistent ovulation around Day 14. If you\'re TTC, definitely try charting your temperature! 🌡️',
+    timestamp: '1 day ago', likes: 22, isLiked: false, isSaved: false, tags: ['Fertility', 'Tips', 'Cycle Tracking'],
+    comments: [],
   },
 ];
 
@@ -90,12 +113,23 @@ const trendingTopics = [
   { tag: 'Yoga', count: 87, emoji: '🧘‍♀️' },
   { tag: 'Weight Loss', count: 76, emoji: '⚖️' },
   { tag: 'Mental Health', count: 64, emoji: '🧠' },
+  { tag: 'Pregnancy', count: 55, emoji: '🤰' },
+  { tag: 'Fertility', count: 42, emoji: '🌸' },
 ];
 
-const tagFilter = ['All', 'Questions', 'Tips', 'Success Story', 'Motivation', 'Diet', 'Yoga'];
+const tagFilter = ['All', 'Questions', 'Tips', 'Success Story', 'Motivation', 'Diet', 'Yoga', 'PCOS', 'Pregnancy', 'Fertility'];
+
+// Map subgroup IDs to tag keywords for filtering
+const subgroupTagMap: Record<string, string[]> = {
+  all: [],
+  pcos: ['PCOS', 'Diet', 'Treatment'],
+  pregnant: ['Pregnancy'],
+  fertility: ['Fertility', 'Cycle Tracking'],
+  general: ['Motivation', 'Wellness', 'Yoga', 'Mental Health'],
+};
 
 export function CommunityScreen() {
-  const { user } = useApp();
+  const { user, healthProfile } = useApp();
   const [posts, setPosts] = useState<CommunityPost[]>(initialPosts);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'feed' | 'trending' | 'saved'>('feed');
@@ -106,6 +140,13 @@ export function CommunityScreen() {
   const [viewingPost, setViewingPost] = useState<CommunityPost | null>(null);
   const [commentText, setCommentText] = useState('');
   const [showPostMenu, setShowPostMenu] = useState<number | null>(null);
+
+  // Auto-select subgroup based on user category
+  const defaultSubgroup = healthProfile?.userCategory === 'pcos' ? 'pcos'
+    : healthProfile?.userCategory === 'pregnant' ? 'pregnant'
+    : healthProfile?.userCategory === 'fertility' ? 'fertility'
+    : 'all';
+  const [selectedSubgroup, setSelectedSubgroup] = useState(defaultSubgroup);
 
   const handleLike = (postId: number) => {
     setPosts(prev => prev.map(p => p.id === postId
@@ -131,13 +172,15 @@ export function CommunityScreen() {
 
   const handleNewPost = () => {
     if (!newPostContent.trim()) return;
+    // Auto-add subgroup tag based on selected subgroup
+    const autoTags = selectedSubgroup !== 'all' ? [subgroups.find(s => s.id === selectedSubgroup)?.label || ''] : [];
     const newPost: CommunityPost = {
       id: Date.now(),
       author: { name: user?.name || 'You', avatar: '💁‍♀️', streak: 1 },
       content: newPostContent,
       timestamp: 'Just now',
       likes: 0, comments: [], isLiked: false, isSaved: false,
-      tags: newPostTags.length > 0 ? newPostTags : ['General'],
+      tags: [...new Set([...(newPostTags.length > 0 ? newPostTags : ['General']), ...autoTags])],
     };
     setPosts(prev => [newPost, ...prev]);
     setNewPostContent('');
@@ -189,7 +232,11 @@ export function CommunityScreen() {
       p.author.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.tags?.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesTag = selectedTag === 'All' || p.tags?.some(t => t.toLowerCase().includes(selectedTag.toLowerCase()));
-    return matchesSearch && matchesTag;
+    // Apply subgroup filter
+    const subgroupTags = subgroupTagMap[selectedSubgroup] || [];
+    const matchesSubgroup = selectedSubgroup === 'all' || subgroupTags.length === 0 ||
+      p.tags?.some(t => subgroupTags.some(st => t.toLowerCase().includes(st.toLowerCase())));
+    return matchesSearch && matchesTag && matchesSubgroup;
   });
 
   return (
@@ -199,7 +246,7 @@ export function CommunityScreen() {
         <div className="flex items-center justify-between">
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="text-2xl font-bold text-foreground">Community</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">Connect with your PCOS sisters 💕</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Connect with your wellness community 💕</p>
           </motion.div>
           <motion.button whileTap={{ scale: 0.9 }} onClick={() => setShowNewPost(true)}
             className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
@@ -228,6 +275,30 @@ export function CommunityScreen() {
             </motion.button>
           ))}
         </div>
+
+        {/* Subgroup Selector */}
+        {activeTab === 'feed' && (
+          <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            className="space-y-2">
+            <p className="text-xs font-semibold text-muted-foreground px-1">🏘️ Subgroups</p>
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {subgroups.map(sg => (
+                <motion.button key={sg.id} whileTap={{ scale: 0.9 }}
+                  onClick={() => setSelectedSubgroup(sg.id)}
+                  className={`px-3.5 py-2 rounded-2xl text-[11px] font-medium whitespace-nowrap transition-all flex items-center gap-1.5
+                    ${selectedSubgroup === sg.id
+                      ? 'bg-gradient-to-r from-primary to-secondary text-primary-foreground shadow-md'
+                      : 'bg-card text-muted-foreground border border-border/50'}`}>
+                  <span>{sg.emoji}</span>
+                  <span>{sg.label}</span>
+                  {selectedSubgroup === sg.id && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary-foreground/80 animate-pulse" />
+                  )}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Tag Filters */}
         {activeTab === 'feed' && (
@@ -442,7 +513,7 @@ export function CommunityScreen() {
             <motion.div initial={{ opacity: 0, y: 100 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 100 }}
               transition={{ type: 'spring', damping: 25 }}
               className="fixed inset-x-0 bottom-0 z-[201] max-w-md mx-auto">
-              <div className="bg-card rounded-t-[2.5rem] p-6 shadow-2xl">
+              <div className="bg-card rounded-t-[2.5rem] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-bold text-foreground">New Post</h3>
                   <motion.button whileTap={{ scale: 0.9 }} onClick={() => setShowNewPost(false)}
@@ -496,7 +567,7 @@ export function CommunityScreen() {
             <motion.div initial={{ opacity: 0, y: 100 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 100 }}
               transition={{ type: 'spring', damping: 25 }}
               className="fixed inset-x-0 bottom-0 z-[201] max-w-md mx-auto">
-              <div className="bg-card rounded-t-[2.5rem] p-6 shadow-2xl max-h-[80vh] flex flex-col">
+              <div className="bg-card rounded-t-[2.5rem] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl max-h-[80vh] flex flex-col">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-base font-bold text-foreground">Comments ({viewingPost.comments.length})</h3>
                   <motion.button whileTap={{ scale: 0.9 }} onClick={() => setViewingPost(null)}

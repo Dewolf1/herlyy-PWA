@@ -12,6 +12,10 @@ import { DailyTrackers } from './DailyTrackers';
 import { StreakTracker } from './StreakTracker';
 import { HealthScoreWidget } from './HealthScoreWidget';
 import { NotificationCenter } from './NotificationCenter';
+import { PeriodConfirmationDialog } from './PeriodConfirmationDialog';
+import { DailyAssessmentPopup } from './DailyAssessmentPopup';
+import { PregnancyTracker } from './PregnancyTracker';
+import { PCOSDashboard } from './PCOSDashboard';
 import { initializeWellnessReminders } from '../utils/wellnessReminders';
 import { toast } from 'sonner';
 
@@ -216,9 +220,29 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
       {/* Notification Center */}
       <NotificationCenter open={showNotifCenter} onClose={() => setShowNotifCenter(false)} />
 
+      {/* Period Confirmation Popup */}
+      <PeriodConfirmationDialog />
+      
+      {/* Daily Assessment Popup */}
+      <DailyAssessmentPopup />
+
       <div className="px-6 space-y-5">
         {/* Personalized Insight Banner */}
         <PersonalizedInsight healthProfile={healthProfile} onNavigate={onNavigate} />
+
+        {/* Pregnancy Tracker - shown for pregnant users */}
+        {healthProfile?.userCategory === 'pregnant' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
+            <PregnancyTracker />
+          </motion.div>
+        )}
+
+        {/* PCOS Dashboard - shown for PCOS users */}
+        {(healthProfile?.userCategory === 'pcos' || (healthProfile?.hasPCOS === 'yes' && healthProfile?.userCategory !== 'pregnant')) && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
+            <PCOSDashboard />
+          </motion.div>
+        )}
 
         {/* Streak & Health Score */}
         <motion.div data-tutorial="streak" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}><StreakTracker /></motion.div>
@@ -246,6 +270,23 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               </div>
               <p className="text-xs opacity-90">{nextPeriod ? `Next period: ${nextPeriod.date}` : 'Start tracking your cycle'}</p>
             </div>
+          </Card>
+        </motion.div>
+
+        {/* Intelligence Card */}
+        <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.48 }}
+          whileTap={{ scale: 0.98 }} className="cursor-pointer" onClick={() => onNavigate('intelligence')}>
+          <Card className="p-4 bg-gradient-to-r from-accent/20 to-primary/20 text-foreground border border-accent/30 shadow-sm rounded-3xl flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
+                <Brain className="w-5 h-5 text-accent" />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm">Hormone Intelligence</h3>
+                <p className="text-[10px] text-muted-foreground mt-0.5">Deep insights on your cycle phase</p>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 opacity-50" />
           </Card>
         </motion.div>
 
@@ -371,7 +412,7 @@ export function HomeScreen({ onNavigate }: HomeScreenProps) {
               className="fixed inset-0 bg-foreground/30 backdrop-blur-sm z-[100]" onClick={() => setShowProfileModal(false)} />
             <motion.div initial={{ opacity: 0, scale: 0.9, y: 50 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 50 }}
               className="fixed inset-x-0 bottom-0 z-[100] max-w-md mx-auto">
-              <div className="bg-card/95 backdrop-blur-xl rounded-t-[2.5rem] p-6 shadow-2xl max-h-[80vh] overflow-y-auto">
+              <div className="bg-card/95 backdrop-blur-xl rounded-t-[2.5rem] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl max-h-[80vh] overflow-y-auto">
                 <div className="flex items-center justify-between mb-5">
                   <h2 className="text-xl font-bold text-foreground">My Profile</h2>
                   <motion.button whileTap={{ scale: 0.9 }} onClick={() => setShowProfileModal(false)}

@@ -4,8 +4,9 @@ import { Card } from './ui/card';
 import { TopBar } from './TopBar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { useApp } from '../contexts/AppContext';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, AreaChart, Area } from 'recharts';
-import { TrendingUp, Scale, Heart, Smile, Droplets, Moon } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, AreaChart, Area, ReferenceArea } from 'recharts';
+import { TrendingUp, Scale, Heart, Smile, Droplets, Moon, Activity } from 'lucide-react';
+import { getCyclePhase, getHormoneState } from '../services/hormoneEngine';
 
 export function ProgressChartsScreen() {
   const { weightEntries, cycleEntries } = useApp();
@@ -62,6 +63,28 @@ export function ProgressChartsScreen() {
     return cycles;
   }, [cycleEntries]);
 
+  // Hormone theoretical pattern
+  const hormoneData = useMemo(() => {
+    return Array.from({ length: 28 }, (_, i) => {
+      const day = i + 1;
+      const phase = getCyclePhase(day);
+      const state = getHormoneState(phase);
+      const mapLevel = (l: string) => {
+        if (l === 'low') return 20;
+        if (l === 'rising') return 50;
+        if (l === 'high') return 80;
+        if (l === 'dropping') return 40;
+        return 30; // fallback
+      };
+      return {
+        day,
+        phase,
+        estrogen: mapLevel(state.estrogen),
+        progesterone: mapLevel(state.progesterone),
+      };
+    });
+  }, []);
+
   const hasWeightData = weightData.length > 0;
   const hasMoodData = moodData.some(d => d.mood > 0);
   const hasSymptomData = symptomData.length > 0;
@@ -95,18 +118,21 @@ export function ProgressChartsScreen() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-4 h-11 bg-muted/50 rounded-2xl p-1">
-            <TabsTrigger value="weight" className="rounded-xl text-[10px] font-medium">
+          <TabsList className="w-full flex overflow-x-auto h-11 bg-muted/50 rounded-2xl p-1 hide-scrollbar">
+            <TabsTrigger value="weight" className="rounded-xl text-[10px] font-medium flex-1 min-w-fit px-2">
               <Scale className="w-3 h-3 mr-1" />Weight
             </TabsTrigger>
-            <TabsTrigger value="mood" className="rounded-xl text-[10px] font-medium">
+            <TabsTrigger value="mood" className="rounded-xl text-[10px] font-medium flex-1 min-w-fit px-2">
               <Smile className="w-3 h-3 mr-1" />Mood
             </TabsTrigger>
-            <TabsTrigger value="symptoms" className="rounded-xl text-[10px] font-medium">
+            <TabsTrigger value="symptoms" className="rounded-xl text-[10px] font-medium flex-1 min-w-fit px-2">
               <Droplets className="w-3 h-3 mr-1" />Symptoms
             </TabsTrigger>
-            <TabsTrigger value="cycle" className="rounded-xl text-[10px] font-medium">
+            <TabsTrigger value="cycle" className="rounded-xl text-[10px] font-medium flex-1 min-w-fit px-2">
               <Moon className="w-3 h-3 mr-1" />Cycle
+            </TabsTrigger>
+            <TabsTrigger value="hormones" className="rounded-xl text-[10px] font-medium flex-1 min-w-fit px-2">
+              <Activity className="w-3 h-3 mr-1" />Hormones
             </TabsTrigger>
           </TabsList>
 
@@ -186,6 +212,31 @@ export function ProgressChartsScreen() {
                   </LineChart>
                 </ResponsiveContainer>
               ) : <EmptyChart message="Need at least 2 period entries" />}
+            </Card>
+          </TabsContent>
+
+          {/* Hormones Chart */}
+          <TabsContent value="hormones" className="mt-5">
+            <Card className="p-4 border-0 shadow-md rounded-2xl">
+              <h4 className="font-bold text-foreground text-sm mb-4">Estimated Hormone Pattern</h4>
+              <ResponsiveContainer width="100%" height={220}>
+                <AreaChart data={hormoneData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                  <ReferenceArea x1={1} x2={5} fill="hsl(var(--destructive))" fillOpacity={0.05} />
+                  <ReferenceArea x1={6} x2={13} fill="hsl(var(--primary))" fillOpacity={0.05} />
+                  <ReferenceArea x1={14} x2={16} fill="hsl(var(--secondary))" fillOpacity={0.05} />
+                  <ReferenceArea x1={17} x2={28} fill="hsl(var(--accent))" fillOpacity={0.05} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="day" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis hide domain={[0, 100]} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }} labelFormatter={(v) => `Cycle Day ${v}`} />
+                  <Area type="monotone" dataKey="estrogen" name="Estrogen" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.2} strokeWidth={2} />
+                  <Area type="monotone" dataKey="progesterone" name="Progesterone" stroke="hsl(var(--secondary))" fill="hsl(var(--secondary))" fillOpacity={0.2} strokeWidth={2} />
+                </AreaChart>
+              </ResponsiveContainer>
+              <div className="flex justify-center gap-4 mt-3 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-primary" /> Estrogen</div>
+                <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-secondary" /> Progesterone</div>
+              </div>
             </Card>
           </TabsContent>
         </Tabs>

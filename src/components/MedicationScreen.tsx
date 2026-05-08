@@ -243,7 +243,7 @@ export function MedicationScreen() {
               className="fixed inset-0 bg-foreground/30 backdrop-blur-sm z-[200]" onClick={() => setShowAddModal(false)} />
             <motion.div initial={{ opacity: 0, y: 100 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 100 }}
               className="fixed inset-x-0 bottom-0 z-[201] max-w-md mx-auto">
-              <Card className="rounded-t-3xl border-0 shadow-2xl p-6 bg-card">
+              <Card className="rounded-t-3xl border-0 shadow-2xl p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] bg-card">
                 <div className="flex items-center justify-between mb-5">
                   <h3 className="text-lg font-bold text-foreground">Add Medication</h3>
                   <motion.button whileTap={{ scale: 0.9 }} onClick={() => setShowAddModal(false)}
