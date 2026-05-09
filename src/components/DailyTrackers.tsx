@@ -45,9 +45,9 @@ function TrackerModal({ open, onClose, title, icon, children }: TrackerModalProp
 }
 
 export function DailyTrackers() {
-  const [waterCups, setWaterCups] = useState(4);
-  const [sleepHours, setSleepHours] = useState(7.5);
-  const [mealsEaten, setMealsEaten] = useState(2);
+  const [waterCups, setWaterCups] = useState(0);
+  const [sleepHours, setSleepHours] = useState(0);
+  const [mealsEaten, setMealsEaten] = useState(0);
   const [activeModal, setActiveModal] = useState<'water' | 'sleep' | 'meals' | null>(null);
 
   const waterGoal = 8;
