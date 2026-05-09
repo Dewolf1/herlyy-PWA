@@ -8,7 +8,7 @@ import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 import { Heart, Sparkles, Eye, EyeOff } from 'lucide-react';
 import { auth } from '../lib/firebase';
-import { GoogleAuthProvider, signInWithPopup, signInWithCredential } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signInWithCredential, getAdditionalUserInfo } from 'firebase/auth';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { Capacitor } from '@capacitor/core';
 import { syncService } from '../services/syncService';
@@ -52,6 +52,7 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
     try {
       setIsLoading(true);
       let user;
+      let isNewUser = false;
 
       if (Capacitor.isNativePlatform()) {
         const result = await FirebaseAuthentication.signInWithGoogle();
@@ -59,19 +60,27 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
           const credential = GoogleAuthProvider.credential(result.credential.idToken);
           const authResult = await signInWithCredential(auth, credential);
           user = authResult.user;
+          const additionalInfo = getAdditionalUserInfo(authResult);
+          isNewUser = additionalInfo?.isNewUser ?? false;
         } else {
           throw new Error('No idToken from Google Sign In');
         }
       } else {
         const provider = new GoogleAuthProvider();
-        const result = await signInWithPopup(auth, provider);
-        user = result.user;
+        const authResult = await signInWithPopup(auth, provider);
+        user = authResult.user;
+        const additionalInfo = getAdditionalUserInfo(authResult);
+        isNewUser = additionalInfo?.isNewUser ?? false;
       }
       
       try {
         const cloudData = await syncService.syncFromCloud(user.uid);
         if (cloudData) {
           restoreData(cloudData);
+        } else if (!isNewUser) {
+          // If Firebase says not new, but no cloud data, we can consider them existing,
+          // but to be safe we'll show onboarding if there's truly no data.
+          // But for now, we rely on Firebase's isNewUser flag.
         }
       } catch (err) {
         console.error('Failed to restore from cloud', err);
@@ -86,7 +95,8 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
       });
       
       toast.success(`Welcome to Herlyy, ${user.displayName || 'Beautiful'}! 🌸`);
-      onComplete(false); // We can just pass false, or true if we want them to go through questionnaire
+      onComplete(isNewUser);
+
     } catch (error) {
       console.error('Google sign in error:', error);
       toast.error('Failed to sign in with Google');
