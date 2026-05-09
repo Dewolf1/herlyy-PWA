@@ -32,7 +32,7 @@ type AppFlow = 'splash' | 'onboarding' | 'auth' | 'questionnaire' | 'app';
 type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle' | 'progress' | 'medications' | 'intelligence';
 
 function AppContent() {
-  const { isAuthenticated, setUser, user, setHealthProfile } = useApp();
+  const { isAuthenticated, user, setHealthProfile, clearData } = useApp();
   const [flow, setFlow] = useState<AppFlow>('splash');
   const [activeScreen, setActiveScreen] = useState<AppScreen>('home');
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
@@ -49,10 +49,10 @@ function AppContent() {
   }, [flow, hasSeenOnboarding]);
 
   useEffect(() => {
-    if (isAuthenticated && flow === 'splash') {
+    if (isAuthenticated && (flow === 'splash' || flow === 'auth')) {
       setFlow('app');
     }
-  }, []);
+  }, [isAuthenticated, flow]);
 
   useEffect(() => {
     const initNative = async () => {
@@ -147,8 +147,18 @@ function AppContent() {
     }
   };
 
-  const handleLogout = () => {
-    setUser(null);
+  const handleLogout = async () => {
+    try {
+      const { auth } = await import('./lib/firebase');
+      await auth.signOut();
+      if (Capacitor.isNativePlatform()) {
+        const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
+        await FirebaseAuthentication.signOut();
+      }
+    } catch (e) {
+      console.error('Sign out error', e);
+    }
+    clearData();
     sessionStorage.removeItem('sakhi_session_welcome_shown');
     setFlow('auth');
     setActiveScreen('home');

@@ -160,6 +160,7 @@ interface AppContextType {
     avgCycleLength: number;
   };
   restoreData: (data: any) => void;
+  clearData: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -253,6 +254,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const freshData = { user, ...data };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(freshData));
     }, 100);
+  };
+
+  const clearData = () => {
+    setUser(null);
+    setCycleEntries([]);
+    setWeightEntries([]);
+    setChatMessages([
+      {
+        id: 1,
+        text: "Hello! I'm Herlyy, your PCOS wellness companion. I'm here to answer your questions, provide personalized advice, and support you on your health journey. How can I help you today? 🌸",
+        sender: 'ai',
+        timestamp: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+      }
+    ]);
+    setReports([]);
+    setAssessments([]);
+    setSettings({
+      darkMode: false,
+      notifications: true,
+      language: 'en',
+      researchConsent: false,
+      motivationalNudges: true,
+      wellnessReminders: { morning: true, afternoon: true, evening: true },
+    });
+    setSubscriptionTier('free');
+    setHealthProfile({});
+    setSymptomEntries([]);
+    setInsights([]);
+    setHabitCompletions([]);
+    setPeriodConfirmations([]);
+    localStorage.removeItem(STORAGE_KEY);
   };
 
   useEffect(() => {
@@ -378,6 +410,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       periodConfirmations, addPeriodConfirmation, getPendingConfirmation,
       getStats,
       restoreData,
+      clearData,
     }}>
       {children}
     </AppContext.Provider>
