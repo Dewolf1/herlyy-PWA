@@ -12,12 +12,16 @@ import {
 import { toast } from 'sonner';
 import { useApp } from '../contexts/AppContext';
 
-interface HabitItem {
-  id: string;
-  label: string;
-  icon: React.ReactNode;
-  completed: boolean;
-  streak: number;
+function getIconComponent(iconName: string, className?: string) {
+  switch (iconName) {
+    case 'footprints': return <Footprints className={className} />;
+    case 'leaf': return <Leaf className={className} />;
+    case 'apple': return <Apple className={className} />;
+    case 'book': return <BookOpen className={className} />;
+    case 'star': return <Star className={className} />;
+    case 'target': return <Target className={className} />;
+    default: return <Target className={className} />;
+  }
 }
 
 function TrackerModal({ open, onClose, title, icon, children }: {
@@ -124,38 +128,43 @@ function PeriodMiniWidget({ cycleEntries, avgCycleLength, onTap }: { cycleEntrie
 }
 
 export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) => void }) {
-  const { cycleEntries, getStats } = useApp();
+  const { cycleEntries, getStats, userHabits, getTodayEntry, updateWellnessEntry, addUserHabit, toggleHabitCompletion } = useApp();
   const stats = getStats();
+  const todayEntry = getTodayEntry();
+
   const [activeTab, setActiveTab] = useState('overview');
-  const [steps, setSteps] = useState(6420);
-  const [calories, setCalories] = useState(1850);
-  const [waterCups, setWaterCups] = useState(5);
-  const [sleepHours, setSleepHours] = useState(7.5);
-  const [mealsEaten, setMealsEaten] = useState(2);
-  const [mood, setMood] = useState<string | null>(null);
   const [activeModal, setActiveModal] = useState<string | null>(null);
+  const [newHabitName, setNewHabitName] = useState('');
+  
+  // Local state for forms and temporary interactions
   const [meditationMinutes, setMeditationMinutes] = useState(0);
   const [meditationRunning, setMeditationRunning] = useState(false);
-  const [journalEntry, setJournalEntry] = useState('');
-  const [habits, setHabits] = useState<HabitItem[]>([
-    { id: '1', label: 'Morning walk', icon: <Footprints className="w-4 h-4" />, completed: false, streak: 5 },
-    { id: '2', label: 'Take supplements', icon: <Leaf className="w-4 h-4" />, completed: true, streak: 12 },
-    { id: '3', label: 'No sugar', icon: <Apple className="w-4 h-4" />, completed: false, streak: 3 },
-    { id: '4', label: 'Read 15 min', icon: <BookOpen className="w-4 h-4" />, completed: true, streak: 8 },
-    { id: '5', label: 'Skincare routine', icon: <Star className="w-4 h-4" />, completed: false, streak: 14 },
-    { id: '6', label: 'Drink green tea', icon: <Leaf className="w-4 h-4" />, completed: false, streak: 7 },
-  ]);
+  const [journalText, setJournalText] = useState('');
+  
+  // Initialize journal text from today's entry when the component mounts or today's entry changes
+  useEffect(() => {
+    setJournalText(todayEntry.journalEntry || '');
+  }, [todayEntry.journalEntry]);
+
+  // Derived state from global context
+  const steps = todayEntry.steps;
+  const calories = todayEntry.calories;
+  const waterCups = todayEntry.waterCups;
+  const sleepHours = todayEntry.sleepHours;
+  const mealsEaten = todayEntry.mealsEaten;
+  const mood = todayEntry.mood;
+  const habits = userHabits;
 
   const stepsGoal = 10000;
   const caloriesGoal = 2000;
   const waterGoal = 8;
 
   const toggleHabit = (id: string) => {
-    setHabits(prev => prev.map(h => h.id === id ? { ...h, completed: !h.completed, streak: !h.completed ? h.streak + 1 : h.streak - 1 } : h));
+    toggleHabitCompletion(id, todayEntry.date);
     toast.success('Habit updated! 💪');
   };
 
-  const completedHabits = habits.filter(h => h.completed).length;
+  const completedHabits = habits.filter(h => todayEntry.completedHabits.includes(h.id)).length;
 
   const moodOptions = [
     { emoji: '😊', label: 'Happy', color: 'bg-mint/30' },
@@ -273,7 +282,7 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <p className="text-xs font-medium opacity-80">Today's Progress</p>
-                  <h3 className="text-2xl font-bold mt-0.5">{Math.round(((completedHabits / habits.length) * 100))}%</h3>
+                  <h3 className="text-2xl font-bold mt-0.5">{habits.length > 0 ? Math.round(((completedHabits / habits.length) * 100)) : 0}%</h3>
                 </div>
                 <div className="w-14 h-14 rounded-full bg-secondary-foreground/15 flex items-center justify-center">
                   <Trophy className="w-7 h-7" />
@@ -281,7 +290,7 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
               </div>
               <div className="w-full h-2 bg-secondary-foreground/20 rounded-full overflow-hidden">
                 <motion.div className="h-full bg-secondary-foreground/60 rounded-full"
-                  animate={{ width: `${(completedHabits / habits.length) * 100}%` }} transition={{ duration: 0.8 }} />
+                  animate={{ width: `${habits.length > 0 ? (completedHabits / habits.length) * 100 : 0}%` }} transition={{ duration: 0.8 }} />
               </div>
               <p className="text-xs opacity-80 mt-2">{completedHabits} of {habits.length} habits completed</p>
             </div>
@@ -347,7 +356,11 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
                 <div className="flex gap-2">
                   {['🌅 Breakfast', '☀️ Lunch', '🌙 Dinner'].map((meal, i) => (
                     <motion.button key={meal} whileTap={{ scale: 0.95 }}
-                      onClick={() => { setMealsEaten(prev => i < prev ? i : i + 1); toast.success(`${meal.split(' ')[1]} logged!`); }}
+                      onClick={() => { 
+                        const newMealsCount = i < mealsEaten ? i : i + 1;
+                        updateWellnessEntry(todayEntry.date, { mealsEaten: newMealsCount }); 
+                        if (newMealsCount > mealsEaten) toast.success(`${meal.split(' ')[1]} logged!`); 
+                      }}
                       className={`flex-1 py-3 rounded-xl text-center text-xs font-medium transition-all
                         ${i < mealsEaten ? 'bg-mint/25 text-foreground shadow-sm' : 'bg-muted/50 text-muted-foreground'}`}>
                       <span className="text-lg block mb-1">{meal.split(' ')[0]}</span>
@@ -368,7 +381,10 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
                 <div className="grid grid-cols-3 gap-2">
                   {moodOptions.map(m => (
                     <motion.button key={m.label} whileTap={{ scale: 0.92 }}
-                      onClick={() => { setMood(m.label); toast(`Mood: ${m.emoji} ${m.label}`); }}
+                      onClick={() => { 
+                        updateWellnessEntry(todayEntry.date, { mood: m.label }); 
+                        toast(`Mood: ${m.emoji} ${m.label}`); 
+                      }}
                       className={`py-3 rounded-xl text-center transition-all ${mood === m.label ? `${m.color} shadow-sm ring-2 ring-primary/30` : 'bg-muted/40'}`}>
                       <span className="text-xl block">{m.emoji}</span>
                       <span className="text-[10px] font-medium text-foreground mt-1 block">{m.label}</span>
@@ -389,32 +405,40 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
                 </div>
               </div>
               <div className="space-y-2.5">
-                {habits.map((habit, i) => (
-                  <motion.div key={habit.id} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 }} whileTap={{ scale: 0.98 }} onClick={() => toggleHabit(habit.id)}
-                    className={`flex items-center justify-between p-3.5 rounded-2xl cursor-pointer transition-all
-                      ${habit.completed ? 'bg-mint/20 shadow-sm' : 'bg-muted/40 hover:bg-muted/60'}`}>
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center
-                        ${habit.completed ? 'bg-mint/40 text-foreground' : 'bg-muted text-muted-foreground'}`}>
-                        {habit.completed ? <Check className="w-4 h-4" /> : habit.icon}
+                {habits.map((habit, i) => {
+                  const isCompleted = todayEntry.completedHabits.includes(habit.id);
+                  return (
+                    <motion.div key={habit.id} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.05 }} whileTap={{ scale: 0.98 }} onClick={() => toggleHabit(habit.id)}
+                      className={`flex items-center justify-between p-3.5 rounded-2xl cursor-pointer transition-all
+                        ${isCompleted ? 'bg-mint/20 shadow-sm' : 'bg-muted/40 hover:bg-muted/60'}`}>
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center
+                          ${isCompleted ? 'bg-mint/40 text-foreground' : 'bg-muted text-muted-foreground'}`}>
+                          {isCompleted ? <Check className="w-4 h-4" /> : getIconComponent(habit.iconName, "w-4 h-4")}
+                        </div>
+                        <div>
+                          <p className={`text-sm font-medium ${isCompleted ? 'text-foreground line-through opacity-70' : 'text-foreground'}`}>{habit.label}</p>
+                          <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+                            <Flame className="w-3 h-3 text-accent" /> {habit.streak} day streak
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className={`text-sm font-medium ${habit.completed ? 'text-foreground line-through opacity-70' : 'text-foreground'}`}>{habit.label}</p>
-                        <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                          <Flame className="w-3 h-3 text-accent" /> {habit.streak} day streak
-                        </p>
-                      </div>
-                    </div>
-                    {habit.completed && <span className="text-xs text-primary font-medium">✓</span>}
-                  </motion.div>
-                ))}
+                      {isCompleted && <span className="text-xs text-primary font-medium">✓</span>}
+                    </motion.div>
+                  );
+                })}
+                {habits.length === 0 && (
+                  <div className="text-center py-6 text-sm text-muted-foreground">
+                    No habits yet. Add one below to get started!
+                  </div>
+                )}
               </div>
             </Card>
 
             {/* Add Habit placeholder */}
             <motion.button whileTap={{ scale: 0.97 }}
-              onClick={() => toast.info('Custom habits coming soon! 🌟')}
+              onClick={() => setActiveModal('addHabit')}
               className="w-full p-4 rounded-2xl border-2 border-dashed border-primary/30 flex items-center justify-center gap-2 text-sm text-primary font-medium">
               <Plus className="w-4 h-4" /> Add New Habit
             </motion.button>
@@ -571,7 +595,10 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
                   { name: 'Dance', emoji: '💃', cal: '150 cal' },
                 ].map(w => (
                   <motion.button key={w.name} whileTap={{ scale: 0.95 }}
-                    onClick={() => { setCalories(prev => prev + parseInt(w.cal)); toast.success(`${w.name} logged! ${w.cal} burned 🔥`); }}
+                    onClick={() => { 
+                      updateWellnessEntry(todayEntry.date, { calories: calories + parseInt(w.cal) }); 
+                      toast.success(`${w.name} logged! ${w.cal} burned 🔥`); 
+                    }}
                     className="p-3 rounded-xl bg-muted/40 hover:bg-muted/60 text-center transition-all">
                     <span className="text-2xl block mb-1">{w.emoji}</span>
                     <p className="text-xs font-medium text-foreground">{w.name}</p>
@@ -592,15 +619,20 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
                 Write about your day, symptoms, feelings, or gratitude 💖
               </p>
               <textarea
-                value={journalEntry}
-                onChange={(e) => setJournalEntry(e.target.value)}
+                value={journalText}
+                onChange={(e) => setJournalText(e.target.value)}
                 placeholder="How was your day today?..."
                 className="w-full h-32 bg-muted/40 rounded-2xl p-4 text-sm text-foreground placeholder:text-muted-foreground resize-none outline-none focus:ring-2 focus:ring-primary/30 transition-all"
               />
               <div className="flex items-center justify-between mt-3">
-                <span className="text-[10px] text-muted-foreground">{journalEntry.length} characters</span>
+                <span className="text-[10px] text-muted-foreground">{journalText.length} characters</span>
                 <motion.button whileTap={{ scale: 0.95 }}
-                  onClick={() => { if (journalEntry.trim()) { toast.success('Journal saved! 📝'); setJournalEntry(''); } }}
+                  onClick={() => { 
+                    if (journalText.trim() !== todayEntry.journalEntry) { 
+                      updateWellnessEntry(todayEntry.date, { journalEntry: journalText.trim() });
+                      toast.success('Journal saved! 📝'); 
+                    } 
+                  }}
                   className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-medium">
                   Save Entry
                 </motion.button>
@@ -627,7 +659,12 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
               <div className="flex flex-wrap gap-2">
                 {['Bloating', 'Cramps', 'Headache', 'Fatigue', 'Acne', 'Hair loss', 'Cravings', 'Mood swings', 'Insomnia', 'Hot flashes'].map(symptom => (
                   <motion.button key={symptom} whileTap={{ scale: 0.9 }}
-                    onClick={() => toast.success(`${symptom} logged`)}
+                    onClick={() => {
+                      const newJournalText = journalText ? `${journalText}\nSymptom: ${symptom}` : `Symptom: ${symptom}`;
+                      setJournalText(newJournalText);
+                      updateWellnessEntry(todayEntry.date, { journalEntry: newJournalText });
+                      toast.success(`${symptom} logged`);
+                    }}
                     className="px-3 py-1.5 rounded-full bg-muted/50 text-xs text-foreground font-medium hover:bg-primary/15 transition-colors">
                     {symptom}
                   </motion.button>
@@ -643,13 +680,13 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
         icon={<div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center"><Droplets className="w-5 h-5 text-primary" /></div>}>
         <div className="text-center">
           <div className="flex items-center justify-center gap-8 my-6">
-            <motion.button whileTap={{ scale: 0.85 }} onClick={() => setWaterCups(Math.max(0, waterCups - 1))}
+            <motion.button whileTap={{ scale: 0.85 }} onClick={() => updateWellnessEntry(todayEntry.date, { waterCups: Math.max(0, waterCups - 1) })}
               className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center"><Minus className="w-6 h-6 text-primary" /></motion.button>
             <div>
               <motion.p key={waterCups} initial={{ scale: 1.3 }} animate={{ scale: 1 }} className="text-5xl font-bold text-foreground">{waterCups}</motion.p>
               <p className="text-sm text-muted-foreground mt-1">of {waterGoal} cups</p>
             </div>
-            <motion.button whileTap={{ scale: 0.85 }} onClick={() => setWaterCups(Math.min(12, waterCups + 1))}
+            <motion.button whileTap={{ scale: 0.85 }} onClick={() => updateWellnessEntry(todayEntry.date, { waterCups: Math.min(12, waterCups + 1) })}
               className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center"><Plus className="w-6 h-6 text-primary" /></motion.button>
           </div>
           {waterCups >= waterGoal && (
@@ -664,13 +701,13 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
         icon={<div className="w-10 h-10 rounded-full bg-lavender/30 flex items-center justify-center"><Moon className="w-5 h-5 text-secondary" /></div>}>
         <div className="text-center">
           <div className="flex items-center justify-center gap-8 my-6">
-            <motion.button whileTap={{ scale: 0.85 }} onClick={() => setSleepHours(Math.max(0, +(sleepHours - 0.5).toFixed(1)))}
+            <motion.button whileTap={{ scale: 0.85 }} onClick={() => updateWellnessEntry(todayEntry.date, { sleepHours: Math.max(0, +(sleepHours - 0.5).toFixed(1)) })}
               className="w-14 h-14 rounded-full bg-lavender/20 flex items-center justify-center"><Minus className="w-6 h-6 text-secondary" /></motion.button>
             <div>
               <motion.p key={sleepHours} initial={{ scale: 1.3 }} animate={{ scale: 1 }} className="text-5xl font-bold text-foreground">{sleepHours}</motion.p>
               <p className="text-sm text-muted-foreground mt-1">hours</p>
             </div>
-            <motion.button whileTap={{ scale: 0.85 }} onClick={() => setSleepHours(Math.min(14, +(sleepHours + 0.5).toFixed(1)))}
+            <motion.button whileTap={{ scale: 0.85 }} onClick={() => updateWellnessEntry(todayEntry.date, { sleepHours: Math.min(14, +(sleepHours + 0.5).toFixed(1)) })}
               className="w-14 h-14 rounded-full bg-lavender/20 flex items-center justify-center"><Plus className="w-6 h-6 text-secondary" /></motion.button>
           </div>
         </div>
@@ -681,18 +718,18 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
         icon={<div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center"><Footprints className="w-5 h-5 text-primary" /></div>}>
         <div className="text-center">
           <div className="flex items-center justify-center gap-6 my-6">
-            <motion.button whileTap={{ scale: 0.85 }} onClick={() => setSteps(Math.max(0, steps - 500))}
+            <motion.button whileTap={{ scale: 0.85 }} onClick={() => updateWellnessEntry(todayEntry.date, { steps: Math.max(0, steps - 500) })}
               className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center"><Minus className="w-5 h-5 text-primary" /></motion.button>
             <div>
               <motion.p key={steps} initial={{ scale: 1.2 }} animate={{ scale: 1 }} className="text-4xl font-bold text-foreground">{steps.toLocaleString()}</motion.p>
               <p className="text-sm text-muted-foreground mt-1">of {stepsGoal.toLocaleString()}</p>
             </div>
-            <motion.button whileTap={{ scale: 0.85 }} onClick={() => setSteps(steps + 500)}
+            <motion.button whileTap={{ scale: 0.85 }} onClick={() => updateWellnessEntry(todayEntry.date, { steps: steps + 500 })}
               className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center"><Plus className="w-5 h-5 text-primary" /></motion.button>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {[1000, 2000, 5000].map(val => (
-              <motion.button key={val} whileTap={{ scale: 0.9 }} onClick={() => setSteps(prev => prev + val)}
+              <motion.button key={val} whileTap={{ scale: 0.9 }} onClick={() => updateWellnessEntry(todayEntry.date, { steps: steps + val })}
                 className="py-2 rounded-xl bg-muted/50 text-xs font-medium text-foreground">+{val.toLocaleString()}</motion.button>
             ))}
           </div>
@@ -707,12 +744,50 @@ export function LifestyleScreen({ onNavigate }: { onNavigate?: (screen: string) 
             className="text-4xl font-bold text-foreground my-6">{calories} <span className="text-lg font-normal text-muted-foreground">kcal</span></motion.p>
           <div className="grid grid-cols-2 gap-2">
             {[100, 200, 300, 500].map(val => (
-              <motion.button key={val} whileTap={{ scale: 0.9 }} onClick={() => setCalories(prev => prev + val)}
+              <motion.button key={val} whileTap={{ scale: 0.9 }} onClick={() => updateWellnessEntry(todayEntry.date, { calories: calories + val })}
                 className="py-3 rounded-xl bg-muted/50 text-sm font-medium text-foreground">+{val} kcal</motion.button>
             ))}
           </div>
         </div>
       </TrackerModal>
+
+      {/* Add Habit Modal */}
+      <TrackerModal open={activeModal === 'addHabit'} onClose={() => { setActiveModal(null); setNewHabitName(''); }} title="New Habit"
+        icon={<div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center"><Target className="w-5 h-5 text-primary" /></div>}>
+        <div className="space-y-4 my-2">
+          <p className="text-sm text-muted-foreground text-center">What habit would you like to start tracking?</p>
+          <input 
+            type="text" 
+            value={newHabitName}
+            onChange={(e) => setNewHabitName(e.target.value)}
+            placeholder="e.g. Drink green tea"
+            className="w-full px-4 py-3 rounded-xl bg-muted border-0 focus:ring-2 focus:ring-primary/50 text-sm outline-none"
+            autoFocus
+          />
+          <motion.button 
+            whileTap={{ scale: 0.95 }}
+            onClick={() => {
+              if (newHabitName.trim()) {
+                addUserHabit({
+                  id: Date.now().toString(),
+                  label: newHabitName.trim(),
+                  iconName: 'target',
+                  streak: 0,
+                  createdAt: new Date().toISOString(),
+                  isCustom: true
+                });
+                toast.success('Habit added! 🌟');
+                setActiveModal(null);
+                setNewHabitName('');
+              }
+            }}
+            className="w-full py-3 bg-primary text-primary-foreground rounded-xl text-sm font-bold shadow-sm"
+          >
+            Add Habit
+          </motion.button>
+        </div>
+      </TrackerModal>
     </div>
   );
 }
+

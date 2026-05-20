@@ -9,29 +9,7 @@ import {
 import { Input } from './ui/input';
 import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
-
-interface Comment {
-  id: number;
-  author: string;
-  avatar: string;
-  text: string;
-  timestamp: string;
-  likes: number;
-  isLiked: boolean;
-}
-
-interface CommunityPost {
-  id: number;
-  author: { name: string; avatar: string; badge?: string; streak?: number; };
-  content: string;
-  timestamp: string;
-  likes: number;
-  comments: Comment[];
-  isLiked: boolean;
-  isSaved: boolean;
-  tags?: string[];
-  image?: string;
-}
+import { communityService, CommunityPost, Comment } from '../services/communityService';
 
 // Subgroup definitions
 const subgroups = [
@@ -42,64 +20,7 @@ const subgroups = [
   { id: 'general', label: 'General Wellness', emoji: '✨', category: 'regular' as const },
 ];
 
-const initialPosts: CommunityPost[] = [
-  {
-    id: 1, author: { name: 'Priya Sharma', avatar: '👩', badge: '🌟', streak: 15 },
-    content: 'Just completed my 15-day streak! 🎉 The diet plan has been amazing. Lost 2kg this month and feeling more energetic! 💪',
-    timestamp: '2 hours ago', likes: 24, isLiked: false, isSaved: false, tags: ['Success Story', 'Diet'],
-    comments: [
-      { id: 1, author: 'Ananya', avatar: '👧', text: 'So inspiring! Keep it up! 🌟', timestamp: '1h ago', likes: 3, isLiked: false },
-      { id: 2, author: 'Kavita', avatar: '👩‍💼', text: 'Amazing progress! What diet plan are you on?', timestamp: '45m ago', likes: 1, isLiked: false },
-    ],
-  },
-  {
-    id: 2, author: { name: 'Ananya Reddy', avatar: '👧', streak: 7 },
-    content: "Anyone else struggling with irregular periods? Would love to hear what worked for you. Started tracking my cycle and it's been really helpful! 🌸",
-    timestamp: '5 hours ago', likes: 18, isLiked: true, isSaved: false, tags: ['Question', 'Cycle Tracking', 'PCOS'],
-    comments: [
-      { id: 1, author: 'Meera', avatar: '👩‍🦰', text: 'Yoga and stress management helped me a lot! Try butterfly pose daily 🧘‍♀️', timestamp: '3h ago', likes: 5, isLiked: false },
-      { id: 2, author: 'Sneha', avatar: '👱‍♀️', text: 'My doctor recommended inositol supplements. Game changer!', timestamp: '2h ago', likes: 8, isLiked: false },
-      { id: 3, author: 'Riya', avatar: '👩‍🎓', text: 'Same here! Tracking helped me find patterns I never noticed before.', timestamp: '1h ago', likes: 2, isLiked: false },
-    ],
-  },
-  {
-    id: 3, author: { name: 'Kavita Mehta', avatar: '👩‍💼', badge: '💎', streak: 30 },
-    content: "Hit my 30-day streak today! 🔥 Remember, small consistent steps make a big difference. Don't give up! ❤️",
-    timestamp: '1 day ago', likes: 45, isLiked: true, isSaved: true, tags: ['Motivation', 'Milestone'],
-    comments: [
-      { id: 1, author: 'Priya', avatar: '👩', text: 'Queen! 👑 You inspire us all!', timestamp: '20h ago', likes: 12, isLiked: false },
-    ],
-  },
-  {
-    id: 4, author: { name: 'Sneha Gupta', avatar: '👱‍♀️', streak: 3 },
-    content: 'Just had my first consultation with a PCOS specialist through Herlyy. The doctor was amazing and really understanding! Highly recommend! 🙏',
-    timestamp: '2 days ago', likes: 32, isLiked: false, isSaved: false, tags: ['Doctor', 'Treatment', 'PCOS'],
-    comments: [],
-  },
-  {
-    id: 5, author: { name: 'Meera Iyer', avatar: '👩‍🦰', badge: '🏆', streak: 45 },
-    content: 'Morning yoga has been a game-changer for managing my PCOS symptoms! 🧘‍♀️ Here\'s my 10-min routine:\n\n1. Butterfly Pose - 2 min\n2. Bridge Pose - 2 min\n3. Cobra Pose - 2 min\n4. Child\'s Pose - 2 min\n5. Deep breathing - 2 min\n\nWho else is into yoga? ☀️',
-    timestamp: '3 days ago', likes: 38, isLiked: false, isSaved: false, tags: ['Yoga', 'Wellness', 'Tips', 'PCOS'],
-    comments: [
-      { id: 1, author: 'Ananya', avatar: '👧', text: 'Saving this! Thank you so much! 🙏', timestamp: '2d ago', likes: 6, isLiked: false },
-      { id: 2, author: 'Kavita', avatar: '👩‍💼', text: 'Butterfly pose is my favorite! Great list.', timestamp: '2d ago', likes: 4, isLiked: false },
-    ],
-  },
-  {
-    id: 6, author: { name: 'Neha Kapoor', avatar: '🤰', badge: '🌈', streak: 20 },
-    content: 'Entering my 3rd trimester! 🎉 The prenatal yoga has been amazing for back pain. Any tips for dealing with swollen feet? Also loving the pregnancy tracker on Herlyy! 💗',
-    timestamp: '6 hours ago', likes: 28, isLiked: false, isSaved: false, tags: ['Pregnancy', 'Tips', 'Yoga'],
-    comments: [
-      { id: 1, author: 'Divya', avatar: '👩‍🍳', text: 'Elevate your feet whenever you can! Cold water soaks help too 🧊', timestamp: '5h ago', likes: 4, isLiked: false },
-    ],
-  },
-  {
-    id: 7, author: { name: 'Riya Sen', avatar: '👩‍🎓', streak: 10 },
-    content: 'BBT tracking finally showing a clear pattern! 📈 Seeing consistent ovulation around Day 14. If you\'re TTC, definitely try charting your temperature! 🌡️',
-    timestamp: '1 day ago', likes: 22, isLiked: false, isSaved: false, tags: ['Fertility', 'Tips', 'Cycle Tracking'],
-    comments: [],
-  },
-];
+const initialPosts: CommunityPost[] = [];
 
 const topContributors = [
   { name: 'Kavita Mehta', avatar: '👩‍💼', posts: 45, badge: '💎' },
@@ -130,35 +51,79 @@ const subgroupTagMap: Record<string, string[]> = {
 
 export function CommunityScreen() {
   const { user, healthProfile } = useApp();
-  const [posts, setPosts] = useState<CommunityPost[]>(initialPosts);
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [queryLimit, setQueryLimit] = useState(20);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'feed' | 'trending' | 'saved'>('feed');
   const [selectedTag, setSelectedTag] = useState('All');
   const [showNewPost, setShowNewPost] = useState(false);
   const [newPostContent, setNewPostContent] = useState('');
   const [newPostTags, setNewPostTags] = useState<string[]>([]);
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [viewingPost, setViewingPost] = useState<CommunityPost | null>(null);
+  const [viewingComments, setViewingComments] = useState<Comment[]>([]);
   const [commentText, setCommentText] = useState('');
-  const [showPostMenu, setShowPostMenu] = useState<number | null>(null);
+  const [showPostMenu, setShowPostMenu] = useState<string | null>(null);
 
-  // Auto-select subgroup based on user category
-  const defaultSubgroup = healthProfile?.userCategory === 'pcos' ? 'pcos'
-    : healthProfile?.userCategory === 'pregnant' ? 'pregnant'
-    : healthProfile?.userCategory === 'fertility' ? 'fertility'
-    : 'all';
-  const [selectedSubgroup, setSelectedSubgroup] = useState(defaultSubgroup);
-
-  const handleLike = (postId: number) => {
-    setPosts(prev => prev.map(p => p.id === postId
-      ? { ...p, isLiked: !p.isLiked, likes: p.isLiked ? p.likes - 1 : p.likes + 1 }
-      : p
-    ));
+  const renderAvatar = (avatarStr: string | undefined, name: string | undefined, isAnon: boolean) => {
+    if (isAnon) return <span className="text-xl">👤</span>;
+    if (!avatarStr || avatarStr === '💁‍♀️') return <span className="text-xl">💁‍♀️</span>;
+    if (avatarStr.startsWith('http') || avatarStr.startsWith('data:')) {
+      return <img src={avatarStr} alt={name || 'Avatar'} className="w-full h-full object-cover rounded-full" />;
+    }
+    if (avatarStr.length > 5) {
+      return <span className="text-lg font-bold">{name?.charAt(0)?.toUpperCase() || 'U'}</span>;
+    }
+    return <span className="text-xl">{avatarStr}</span>;
   };
 
-  const handleSave = (postId: number) => {
-    setPosts(prev => prev.map(p => p.id === postId ? { ...p, isSaved: !p.isSaved } : p));
-    const post = posts.find(p => p.id === postId);
-    toast.success(post?.isSaved ? 'Removed from saved' : 'Post saved! 📌');
+  // Auto-select subgroup based on user category
+  const [selectedSubgroup, setSelectedSubgroup] = useState('all');
+
+  React.useEffect(() => {
+    if (healthProfile?.userCategory) {
+      setSelectedSubgroup(
+        healthProfile.userCategory === 'pcos' ? 'pcos'
+        : healthProfile.userCategory === 'pregnant' ? 'pregnant'
+        : healthProfile.userCategory === 'fertility' ? 'fertility'
+        : 'all'
+      );
+    }
+  }, [healthProfile?.userCategory]);
+
+  React.useEffect(() => {
+    setIsLoading(true);
+    const unsubscribe = communityService.subscribeToPosts(queryLimit, (newPosts) => {
+      setPosts(newPosts);
+      setIsLoading(false);
+    }, selectedSubgroup === 'all' ? 'All' : subgroups.find(s => s.id === selectedSubgroup)?.label || 'All');
+    
+    return () => unsubscribe();
+  }, [queryLimit, selectedSubgroup]);
+
+  React.useEffect(() => {
+    if (!viewingPost) return;
+    const unsubscribe = communityService.subscribeToComments(viewingPost.id, (comments) => {
+      setViewingComments(comments);
+    });
+    return () => unsubscribe();
+  }, [viewingPost?.id]);
+
+  const handleLike = async (post: CommunityPost) => {
+    if (!user?.uid) return;
+    const isLiked = post.likedBy?.includes(user.uid);
+    // Optimistic UI update
+    setPosts(prev => prev.map(p => p.id === post.id
+      ? { ...p, likedBy: isLiked ? p.likedBy.filter(id => id !== user.uid) : [...(p.likedBy || []), user.uid], likeCount: isLiked ? p.likeCount - 1 : p.likeCount + 1 }
+      : p
+    ));
+    await communityService.toggleLike(post.id, user.uid, isLiked);
+  };
+
+  const handleSave = (postId: string) => {
+    // Basic local state for saving (would normally sync to user profile)
+    toast.success('Post saved! 📌');
   };
 
   const handleShare = (post: CommunityPost) => {
@@ -170,73 +135,41 @@ export function CommunityScreen() {
     }
   };
 
-  const handleNewPost = () => {
-    if (!newPostContent.trim()) return;
-    // Auto-add subgroup tag based on selected subgroup
+  const handleNewPost = async () => {
+    if (!newPostContent.trim() || !user) return;
     const autoTags = selectedSubgroup !== 'all' ? [subgroups.find(s => s.id === selectedSubgroup)?.label || ''] : [];
-    const newPost: CommunityPost = {
-      id: Date.now(),
-      author: { name: user?.name || 'You', avatar: '💁‍♀️', streak: 1 },
-      content: newPostContent,
-      timestamp: 'Just now',
-      likes: 0, comments: [], isLiked: false, isSaved: false,
-      tags: [...new Set([...(newPostTags.length > 0 ? newPostTags : ['General']), ...autoTags])],
-    };
-    setPosts(prev => [newPost, ...prev]);
+    const tags = [...new Set([...(newPostTags.length > 0 ? newPostTags : ['General']), ...autoTags])];
+    
+    await communityService.createPost(user, newPostContent, tags, isAnonymous);
+    
     setNewPostContent('');
     setNewPostTags([]);
+    setIsAnonymous(false);
     setShowNewPost(false);
     toast.success('Post published! 🎉');
   };
 
-  const handleComment = () => {
-    if (!commentText.trim() || !viewingPost) return;
-    const newComment: Comment = {
-      id: Date.now(),
-      author: user?.name || 'You',
-      avatar: '💁‍♀️',
-      text: commentText,
-      timestamp: 'Just now',
-      likes: 0, isLiked: false,
-    };
-    setPosts(prev => prev.map(p => p.id === viewingPost.id
-      ? { ...p, comments: [...p.comments, newComment] }
-      : p
-    ));
-    setViewingPost(prev => prev ? { ...prev, comments: [...prev.comments, newComment] } : null);
+  const handleComment = async () => {
+    if (!commentText.trim() || !viewingPost || !user) return;
+    await communityService.addComment(viewingPost.id, user, commentText, isAnonymous);
     setCommentText('');
     toast.success('Comment posted! 💬');
   };
 
-  const handleLikeComment = (postId: number, commentId: number) => {
-    const updateComments = (comments: Comment[]) =>
-      comments.map(c => c.id === commentId
-        ? { ...c, isLiked: !c.isLiked, likes: c.isLiked ? c.likes - 1 : c.likes + 1 }
-        : c
-      );
-    setPosts(prev => prev.map(p => p.id === postId ? { ...p, comments: updateComments(p.comments) } : p));
-    if (viewingPost?.id === postId) {
-      setViewingPost(prev => prev ? { ...prev, comments: updateComments(prev.comments) } : null);
-    }
-  };
-
-  const handleReport = (postId: number) => {
+  const handleReport = async (postId: string) => {
+    if (!user?.uid) return;
     setShowPostMenu(null);
+    await communityService.reportPost(postId, user.uid);
     toast.success('Post reported. We\'ll review it soon. 🛡️');
   };
 
   const filteredPosts = posts.filter(p => {
-    if (activeTab === 'saved' && !p.isSaved) return false;
     const matchesSearch = !searchQuery ||
       p.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.author.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.authorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.tags?.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesTag = selectedTag === 'All' || p.tags?.some(t => t.toLowerCase().includes(selectedTag.toLowerCase()));
-    // Apply subgroup filter
-    const subgroupTags = subgroupTagMap[selectedSubgroup] || [];
-    const matchesSubgroup = selectedSubgroup === 'all' || subgroupTags.length === 0 ||
-      p.tags?.some(t => subgroupTags.some(st => t.toLowerCase().includes(st.toLowerCase())));
-    return matchesSearch && matchesTag && matchesSubgroup;
+    return matchesSearch && matchesTag;
   });
 
   return (
@@ -409,16 +342,14 @@ export function CommunityScreen() {
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-2.5">
                         <div className="relative">
-                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-lg">{post.author.avatar}</div>
-                          {post.author.badge && <span className="absolute -bottom-0.5 -right-0.5 text-[10px]">{post.author.badge}</span>}
+                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden shrink-0">
+                            {renderAvatar(post.authorAvatar, post.authorName, post.isAnonymous)}
+                          </div>
                         </div>
                         <div>
-                          <p className="font-bold text-foreground text-sm">{post.author.name}</p>
+                          <p className="font-bold text-foreground text-sm">{post.isAnonymous ? 'Anonymous User' : post.authorName}</p>
                           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                            <Clock className="w-3 h-3" /><span>{post.timestamp}</span>
-                            {post.author.streak && post.author.streak > 0 && (
-                              <><span>·</span><span>🔥 {post.author.streak}d</span></>
-                            )}
+                            <Clock className="w-3 h-3" /><span>{new Date(post.createdAt).toLocaleDateString()}</span>
                           </div>
                         </div>
                       </div>
@@ -462,19 +393,19 @@ export function CommunityScreen() {
 
                     {/* Actions */}
                     <div className="flex items-center justify-between pt-2.5 border-t border-border/30">
-                      <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleLike(post.id)}
+                      <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleLike(post)}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-muted/30 transition-colors">
-                        <Heart className={`w-4 h-4 transition-all ${post.isLiked ? 'fill-primary text-primary scale-110' : 'text-muted-foreground'}`} />
-                        <span className={`text-xs font-medium ${post.isLiked ? 'text-primary' : 'text-muted-foreground'}`}>{post.likes}</span>
+                        <Heart className={`w-4 h-4 transition-all ${post.likedBy?.includes(user?.uid || '') ? 'fill-primary text-primary scale-110' : 'text-muted-foreground'}`} />
+                        <span className={`text-xs font-medium ${post.likedBy?.includes(user?.uid || '') ? 'text-primary' : 'text-muted-foreground'}`}>{post.likeCount}</span>
                       </motion.button>
                       <motion.button whileTap={{ scale: 0.85 }} onClick={() => setViewingPost(post)}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-muted/30 transition-colors">
                         <MessageCircle className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-xs font-medium text-muted-foreground">{post.comments.length}</span>
+                        <span className="text-xs font-medium text-muted-foreground">{post.commentCount}</span>
                       </motion.button>
                       <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleSave(post.id)}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-muted/30 transition-colors">
-                        <Bookmark className={`w-4 h-4 ${post.isSaved ? 'fill-secondary text-secondary' : 'text-muted-foreground'}`} />
+                        <Bookmark className="w-4 h-4 text-muted-foreground" />
                       </motion.button>
                       <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleShare(post)}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-muted/30 transition-colors">
@@ -482,24 +413,25 @@ export function CommunityScreen() {
                       </motion.button>
                     </div>
 
-                    {/* Comments Preview */}
-                    {post.comments.length > 0 && (
+                    {/* View Comments Link */}
+                    {post.commentCount > 0 && (
                       <motion.button whileTap={{ scale: 0.98 }} onClick={() => setViewingPost(post)}
-                        className="mt-3 w-full p-3 bg-muted/30 rounded-xl text-left">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs">{post.comments[0].avatar}</span>
-                          <span className="text-xs font-medium text-foreground">{post.comments[0].author}</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground line-clamp-1">{post.comments[0].text}</p>
-                        {post.comments.length > 1 && (
-                          <p className="text-[10px] text-primary font-medium mt-1.5">View all {post.comments.length} comments</p>
-                        )}
+                        className="mt-3 w-full p-3 bg-muted/30 hover:bg-muted/50 transition-colors rounded-xl text-left">
+                        <p className="text-[11px] text-primary font-medium">View all {post.commentCount} comments</p>
                       </motion.button>
                     )}
                   </Card>
                 </motion.div>
               ))}
             </AnimatePresence>
+            
+            {/* Load More Button */}
+            {posts.length >= queryLimit && (
+              <motion.button whileTap={{ scale: 0.95 }} onClick={() => setQueryLimit(queryLimit + 20)}
+                className="w-full py-3 mt-4 rounded-xl border border-border text-xs font-medium text-muted-foreground hover:bg-muted/50 transition-colors">
+                Load More Posts
+              </motion.button>
+            )}
           </div>
         )}
       </div>
@@ -523,13 +455,19 @@ export function CommunityScreen() {
                 </div>
 
                 <div className="flex items-start gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold">
-                    {user?.name?.charAt(0) || '💁'}
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold overflow-hidden shrink-0">
+                    {renderAvatar(user?.avatar, user?.name, isAnonymous)}
                   </div>
                   <textarea value={newPostContent} onChange={(e) => setNewPostContent(e.target.value)}
                     placeholder="Share your experience, ask a question, or spread some positivity... ✨"
                     className="flex-1 h-28 bg-transparent text-sm text-foreground placeholder:text-muted-foreground resize-none outline-none"
                     autoFocus />
+                </div>
+                
+                {/* Anonymous Toggle */}
+                <div className="mb-4 flex items-center gap-2">
+                  <input type="checkbox" id="isAnonymous" checked={isAnonymous} onChange={(e) => setIsAnonymous(e.target.checked)} className="w-4 h-4 rounded text-primary focus:ring-primary accent-primary" />
+                  <label htmlFor="isAnonymous" className="text-xs font-medium text-foreground">Post anonymously</label>
                 </div>
 
                 {/* Tag Selection */}
@@ -569,7 +507,7 @@ export function CommunityScreen() {
               className="fixed inset-x-0 bottom-0 z-[201] max-w-md mx-auto">
               <div className="bg-card rounded-t-[2.5rem] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl max-h-[80vh] flex flex-col">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-bold text-foreground">Comments ({viewingPost.comments.length})</h3>
+                  <h3 className="text-base font-bold text-foreground">Comments ({viewingPost.commentCount})</h3>
                   <motion.button whileTap={{ scale: 0.9 }} onClick={() => setViewingPost(null)}
                     className="w-9 h-9 rounded-full bg-muted flex items-center justify-center">
                     <X className="w-4 h-4 text-muted-foreground" />
@@ -579,38 +517,34 @@ export function CommunityScreen() {
                 {/* Original Post Summary */}
                 <div className="p-3 bg-muted/30 rounded-xl mb-4">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-sm">{viewingPost.author.avatar}</span>
-                    <span className="text-xs font-bold text-foreground">{viewingPost.author.name}</span>
+                    <span className="w-6 h-6 rounded-full overflow-hidden inline-flex items-center justify-center bg-primary/10 shrink-0">
+                      {renderAvatar(viewingPost.authorAvatar, viewingPost.authorName, viewingPost.isAnonymous)}
+                    </span>
+                    <span className="text-xs font-bold text-foreground">{viewingPost.isAnonymous ? 'Anonymous User' : viewingPost.authorName}</span>
                   </div>
                   <p className="text-xs text-muted-foreground line-clamp-3">{viewingPost.content}</p>
                 </div>
 
                 {/* Comments List */}
                 <div className="flex-1 overflow-y-auto space-y-3 mb-4">
-                  {viewingPost.comments.length === 0 && (
+                  {viewingComments.length === 0 && (
                     <div className="text-center py-8">
                       <p className="text-3xl mb-2">💬</p>
                       <p className="text-sm text-muted-foreground">No comments yet. Be the first!</p>
                     </div>
                   )}
-                  {viewingPost.comments.map(comment => (
+                  {viewingComments.map(comment => (
                     <div key={comment.id} className="flex gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm flex-shrink-0">
-                        {comment.avatar}
+                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        {renderAvatar(comment.authorAvatar, comment.authorName, comment.isAnonymous || false)}
                       </div>
                       <div className="flex-1">
                         <div className="bg-muted/40 rounded-2xl rounded-tl-sm p-3">
-                          <p className="text-xs font-bold text-foreground">{comment.author}</p>
+                          <p className="text-xs font-bold text-foreground">{comment.isAnonymous ? 'Anonymous User' : comment.authorName}</p>
                           <p className="text-xs text-foreground mt-0.5">{comment.text}</p>
                         </div>
                         <div className="flex items-center gap-3 mt-1 px-1">
-                          <span className="text-[10px] text-muted-foreground">{comment.timestamp}</span>
-                          <motion.button whileTap={{ scale: 0.85 }}
-                            onClick={() => handleLikeComment(viewingPost.id, comment.id)}
-                            className="flex items-center gap-1">
-                            <ThumbsUp className={`w-3 h-3 ${comment.isLiked ? 'fill-primary text-primary' : 'text-muted-foreground'}`} />
-                            <span className={`text-[10px] ${comment.isLiked ? 'text-primary' : 'text-muted-foreground'}`}>{comment.likes}</span>
-                          </motion.button>
+                          <span className="text-[10px] text-muted-foreground">{new Date(comment.createdAt).toLocaleDateString()}</span>
                         </div>
                       </div>
                     </div>
@@ -619,8 +553,8 @@ export function CommunityScreen() {
 
                 {/* Comment Input */}
                 <div className="flex items-center gap-2 pt-3 border-t border-border/30">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-xs font-bold flex-shrink-0">
-                    {user?.name?.charAt(0) || '💁'}
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-xs font-bold flex-shrink-0 overflow-hidden">
+                    {renderAvatar(user?.avatar, user?.name, false)}
                   </div>
                   <div className="flex-1 flex items-center bg-muted/40 rounded-2xl px-4 py-2">
                     <input type="text" value={commentText} onChange={(e) => setCommentText(e.target.value)}

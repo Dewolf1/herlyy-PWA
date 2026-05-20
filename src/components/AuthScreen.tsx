@@ -8,7 +8,17 @@ import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 import { Heart, Sparkles, Eye, EyeOff } from 'lucide-react';
 import { auth } from '../lib/firebase';
-import { GoogleAuthProvider, signInWithPopup, signInWithCredential, getAdditionalUserInfo } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  signInWithCredential,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  updateProfile,
+  User as FirebaseUser,
+} from 'firebase/auth';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { Capacitor } from '@capacitor/core';
 import { syncService } from '../services/syncService';
@@ -25,27 +35,66 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const completeFirebaseSignIn = async (firebaseUser: FirebaseUser, isNewUser: boolean) => {
+    try {
+      const cloudData = await syncService.syncFromCloud(firebaseUser.uid);
+      if (cloudData) restoreData(cloudData);
+    } catch (err) {
+      console.error('Failed to restore from cloud', err);
+      toast.warning('Signed in, but cloud restore failed. Your local data is still available.');
+    }
+
+    const appUser = {
+      name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+      email: firebaseUser.email || '',
+      avatar: firebaseUser.photoURL || undefined,
+      joinDate: firebaseUser.metadata.creationTime || new Date().toISOString(),
+      uid: firebaseUser.uid,
+    };
+
+    setUser(appUser);
+    await syncService.ensureUserProfile(appUser);
+    onComplete(isNewUser);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    if (view === 'forgot') {
-      toast.success('Password reset link sent to your email!');
-      setView('login'); setIsLoading(false); return;
-    }
-    if (view === 'signup') {
-      if (!name.trim()) { toast.error('Please enter your name'); setIsLoading(false); return; }
-      setUser({ name, email, joinDate: new Date().toISOString() });
-      toast.success(`Welcome to Herlyy, ${name}! 🌸`);
-      setIsLoading(false);
-      onComplete(true);
-      return;
-    } else {
-      setUser({ name: email.split('@')[0], email, joinDate: new Date().toISOString() });
+    try {
+      if (view === 'forgot') {
+        if (!email.trim()) {
+          toast.error('Please enter your email address to reset your password');
+          setIsLoading(false);
+          return;
+        }
+        await sendPasswordResetEmail(auth, email);
+        toast.success('Password reset link sent to your email!');
+        setView('login');
+        return;
+      }
+
+      if (view === 'signup') {
+        if (!name.trim()) {
+          toast.error('Please enter your name');
+          return;
+        }
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(credential.user, { displayName: name.trim() });
+        toast.success(`Welcome to Herlyy, ${name.trim()}! 🌸`);
+        await completeFirebaseSignIn(credential.user, true);
+        return;
+      }
+
+      const credential = await signInWithEmailAndPassword(auth, email, password);
       toast.success('Welcome back! 🌸');
+      await completeFirebaseSignIn(credential.user, false);
+    } catch (error) {
+      console.error('Email auth error:', error);
+      const message = error instanceof Error ? error.message.replace('Firebase: ', '') : 'Authentication failed';
+      toast.error(message);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
-    onComplete(false);
   };
 
   const handleGoogleSignIn = async () => {
@@ -73,29 +122,8 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
         isNewUser = additionalInfo?.isNewUser ?? false;
       }
       
-      try {
-        const cloudData = await syncService.syncFromCloud(user.uid);
-        if (cloudData) {
-          restoreData(cloudData);
-        } else if (!isNewUser) {
-          // If Firebase says not new, but no cloud data, we can consider them existing,
-          // but to be safe we'll show onboarding if there's truly no data.
-          // But for now, we rely on Firebase's isNewUser flag.
-        }
-      } catch (err) {
-        console.error('Failed to restore from cloud', err);
-      }
-      
-      setUser({
-        name: user.displayName || 'User',
-        email: user.email || '',
-        avatar: user.photoURL || undefined,
-        joinDate: new Date().toISOString(),
-        uid: user.uid
-      });
-      
       toast.success(`Welcome to Herlyy, ${user.displayName || 'Beautiful'}! 🌸`);
-      onComplete(isNewUser);
+      await completeFirebaseSignIn(user, isNewUser);
 
     } catch (error) {
       console.error('Google sign in error:', error);

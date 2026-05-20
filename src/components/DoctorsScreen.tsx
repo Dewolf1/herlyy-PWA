@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card } from './ui/card';
 import { TopBar } from './TopBar';
@@ -8,6 +8,10 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { toast } from 'sonner';
 import { BookingModal } from './BookingModal';
+import { TelemedicineOverlay } from './TelemedicineOverlay';
+import { useApp } from '../contexts/AppContext';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../lib/firebase';
 
 const specialties = [
   { id: 'pcos', name: 'PCOS Specialists', icon: Heart, iconBg: 'bg-primary/10', iconColor: 'text-primary', description: 'Expert care for PCOS' },
@@ -24,14 +28,14 @@ const indianStates = [
 ];
 
 const mockDoctors = [
-  { id: 1, name: 'Dr. Priya Sharma', specialty: 'PCOS Specialist', experience: '15 years', rating: 4.8, reviews: 234, location: 'Mumbai', state: 'Maharashtra', availability: 'Available Today', fee: '₹800', image: '👩‍⚕️', specialtyId: 'pcos' },
-  { id: 2, name: 'Dr. Anjali Mehta', specialty: 'Fertility Expert', experience: '12 years', rating: 4.9, reviews: 189, location: 'Delhi NCR', state: 'Delhi', availability: 'Available Tomorrow', fee: '₹1200', image: '👩‍⚕️', specialtyId: 'fertility' },
-  { id: 3, name: 'Dr. Kavita Reddy', specialty: 'Endocrinologist', experience: '18 years', rating: 4.7, reviews: 312, location: 'Bangalore', state: 'Karnataka', availability: 'Available Today', fee: '₹900', image: '👩‍⚕️', specialtyId: 'endocrinology' },
-  { id: 4, name: 'Dr. Sneha Gupta', specialty: 'Gynecologist', experience: '10 years', rating: 4.6, reviews: 156, location: 'Pune', state: 'Maharashtra', availability: 'Available Today', fee: '₹700', image: '👩‍⚕️', specialtyId: 'gynecology' },
-  { id: 5, name: 'Dr. Meera Iyer', specialty: 'Menopause Specialist', experience: '14 years', rating: 4.8, reviews: 201, location: 'Chennai', state: 'Tamil Nadu', availability: 'Available Tomorrow', fee: '₹850', image: '👩‍⚕️', specialtyId: 'menopause' },
-  { id: 6, name: 'Nutritionist Riya Patel', specialty: 'PCOS Nutrition Expert', experience: '8 years', rating: 4.9, reviews: 145, location: 'Ahmedabad', state: 'Gujarat', availability: 'Available Today', fee: '₹600', image: '👩‍🍳', specialtyId: 'nutrition' },
-  { id: 7, name: 'Dr. Lakshmi Nair', specialty: 'Gynecologist', experience: '20 years', rating: 4.9, reviews: 410, location: 'Kochi', state: 'Kerala', availability: 'Available Today', fee: '₹950', image: '👩‍⚕️', specialtyId: 'gynecology' },
-  { id: 8, name: 'Dr. Sunita Rao', specialty: 'PCOS Specialist', experience: '11 years', rating: 4.7, reviews: 178, location: 'Hyderabad', state: 'Telangana', availability: 'Available Tomorrow', fee: '₹750', image: '👩‍⚕️', specialtyId: 'pcos' },
+  { id: 1, name: 'Dr. Priya Sharma', specialty: 'PCOS Specialist', experience: '15 years', rating: 4.8, reviews: 234, location: 'Mumbai', state: 'Maharashtra', availability: 'Available Today', fee: 'Free', image: '👩‍⚕️', specialtyId: 'pcos' },
+  { id: 2, name: 'Dr. Anjali Mehta', specialty: 'Fertility Expert', experience: '12 years', rating: 4.9, reviews: 189, location: 'Delhi NCR', state: 'Delhi', availability: 'Available Tomorrow', fee: 'Free', image: '👩‍⚕️', specialtyId: 'fertility' },
+  { id: 3, name: 'Dr. Kavita Reddy', specialty: 'Endocrinologist', experience: '18 years', rating: 4.7, reviews: 312, location: 'Bangalore', state: 'Karnataka', availability: 'Available Today', fee: 'Free', image: '👩‍⚕️', specialtyId: 'endocrinology' },
+  { id: 4, name: 'Dr. Sneha Gupta', specialty: 'Gynecologist', experience: '10 years', rating: 4.6, reviews: 156, location: 'Pune', state: 'Maharashtra', availability: 'Available Today', fee: 'Free', image: '👩‍⚕️', specialtyId: 'gynecology' },
+  { id: 5, name: 'Dr. Meera Iyer', specialty: 'Menopause Specialist', experience: '14 years', rating: 4.8, reviews: 201, location: 'Chennai', state: 'Tamil Nadu', availability: 'Available Tomorrow', fee: 'Free', image: '👩‍⚕️', specialtyId: 'menopause' },
+  { id: 6, name: 'Nutritionist Riya Patel', specialty: 'PCOS Nutrition Expert', experience: '8 years', rating: 4.9, reviews: 145, location: 'Ahmedabad', state: 'Gujarat', availability: 'Available Today', fee: 'Free', image: '👩‍🍳', specialtyId: 'nutrition' },
+  { id: 7, name: 'Dr. Lakshmi Nair', specialty: 'Gynecologist', experience: '20 years', rating: 4.9, reviews: 410, location: 'Kochi', state: 'Kerala', availability: 'Available Today', fee: 'Free', image: '👩‍⚕️', specialtyId: 'gynecology' },
+  { id: 8, name: 'Dr. Sunita Rao', specialty: 'PCOS Specialist', experience: '11 years', rating: 4.7, reviews: 178, location: 'Hyderabad', state: 'Telangana', availability: 'Available Tomorrow', fee: 'Free', image: '👩‍⚕️', specialtyId: 'pcos' },
 ];
 
 const mockPrescriptions = [
@@ -47,32 +51,90 @@ const mockMedicines = [
 ];
 
 const mockAppointments = [
-  { id: 1, doctor: 'Dr. Priya Sharma', specialty: 'PCOS Specialist', date: 'Mar 12, 2026', time: '10:00 AM', type: '📹 Video Call', status: 'upcoming' as const, fee: '₹800' },
-  { id: 2, doctor: 'Dr. Kavita Reddy', specialty: 'Endocrinologist', date: 'Mar 05, 2026', time: '02:30 PM', type: '🏥 In-Clinic', status: 'completed' as const, fee: '₹900' },
-  { id: 3, doctor: 'Dr. Anjali Mehta', specialty: 'Fertility Expert', date: 'Feb 20, 2026', time: '11:00 AM', type: '📞 Audio Call', status: 'completed' as const, fee: '₹1200' },
+  { id: 1, doctor: 'Dr. Priya Sharma', specialty: 'PCOS Specialist', date: 'Mar 12, 2026', time: '10:00 AM', type: '📹 Video Call', status: 'upcoming' as const, fee: 'Free' },
+  { id: 2, doctor: 'Dr. Kavita Reddy', specialty: 'Endocrinologist', date: 'Mar 05, 2026', time: '02:30 PM', type: '🏥 In-Clinic', status: 'completed' as const, fee: 'Free' },
+  { id: 3, doctor: 'Dr. Anjali Mehta', specialty: 'Fertility Expert', date: 'Feb 20, 2026', time: '11:00 AM', type: '📞 Audio Call', status: 'completed' as const, fee: 'Free' },
 ];
 
 export function DoctorsScreen() {
+  const { appointments } = useApp();
+  const [dbDoctors, setDbDoctors] = useState<any[]>([]);
   const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('doctors');
 
   const [selectedState, setSelectedState] = useState('All States');
-  const [bookingDoctor, setBookingDoctor] = useState<typeof mockDoctors[0] | null>(null);
+  const [bookingDoctor, setBookingDoctor] = useState<any>(null);
+  const [activeCall, setActiveCall] = useState<any>(null);
 
-  const filteredDoctors = mockDoctors.filter(d => {
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        const q = query(collection(db, 'users'), where('role', '==', 'doctor'));
+        const snapshot = await getDocs(q);
+        const getSpecialtyId = (spec: string = '') => {
+          const s = spec.toLowerCase();
+          if (s.includes('pcos')) return 'pcos';
+          if (s.includes('fertil')) return 'fertility';
+          if (s.includes('menopause')) return 'menopause';
+          if (s.includes('gyneco') || s.includes('gynaeco')) return 'gynecology';
+          if (s.includes('endo') || s.includes('hormon')) return 'endocrinology';
+          if (s.includes('nutri') || s.includes('diet')) return 'nutrition';
+          return 'gynecology';
+        };
+        const loaded = snapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            name: data.name || 'Dr. Unknown',
+            specialty: data.specialization || 'Gynecologist',
+            experience: '10+ years',
+            rating: 4.9,
+            reviews: 124,
+            location: data.clinic_name || 'Clinic',
+            state: 'Maharashtra', // default for indianStates filter
+            availability: 'Available Today',
+            fee: 'Free', // Available for free
+            image: '👩‍⚕️',
+            specialtyId: getSpecialtyId(data.specialization),
+          };
+        });
+        setDbDoctors(loaded);
+      } catch (err) {
+        console.error('Error fetching doctors:', err);
+      }
+    };
+    fetchDoctors();
+  }, []);
+
+  const allDoctors = [...dbDoctors, ...mockDoctors];
+
+  const filteredDoctors = allDoctors.filter(d => {
     const matchSpecialty = !selectedSpecialty || d.specialtyId === selectedSpecialty;
     const matchSearch = !searchQuery || d.name.toLowerCase().includes(searchQuery.toLowerCase()) || d.specialty.toLowerCase().includes(searchQuery.toLowerCase()) || d.location.toLowerCase().includes(searchQuery.toLowerCase());
     const matchState = selectedState === 'All States' || d.state === selectedState;
     return matchSpecialty && matchSearch && matchState;
   });
+  const displayedAppointments = [
+    ...appointments.map(apt => ({
+      id: apt.id,
+      doctorId: apt.doctorId,
+      doctor: apt.doctorName,
+      specialty: apt.specialty,
+      date: new Date(apt.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      time: apt.time,
+      type: apt.type === 'video' ? '📹 Video Call' : apt.type === 'audio' ? '📞 Audio Call' : '🏥 In-Clinic',
+      status: apt.status,
+      fee: apt.fee,
+    })),
+    ...mockAppointments,
+  ];
 
   return (
     <div className="pb-32 min-h-screen bg-background">
       <TopBar title="Health Hub" subtitle="Doctors, prescriptions & medicines" />
 
       <div className="px-5 space-y-5">
-        {/* Tabs for sub-sections */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="w-full grid grid-cols-4 h-12 bg-muted/50 rounded-2xl p-1">
             <TabsTrigger value="doctors" className="rounded-xl text-[10px] font-medium">
@@ -89,16 +151,13 @@ export function DoctorsScreen() {
             </TabsTrigger>
           </TabsList>
 
-          {/* DOCTORS TAB */}
           <TabsContent value="doctors" className="mt-5 space-y-5">
-            {/* Search */}
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input type="text" placeholder="Search doctors, specialties..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-12 pr-4 py-6 rounded-2xl bg-card border-0 shadow-md text-base" />
             </div>
 
-            {/* State Filter */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
               <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
               {indianStates.map(state => (
@@ -139,7 +198,6 @@ export function DoctorsScreen() {
               </>
             )}
 
-            {/* Selected Specialty */}
             {selectedSpecialty && (
               <div className="flex items-center justify-between">
                 <div>
@@ -150,7 +208,6 @@ export function DoctorsScreen() {
               </div>
             )}
 
-            {/* Doctor Cards */}
             <h3 className="font-bold text-foreground">🩺 Doctors Near You</h3>
             <div className="space-y-4">
               <AnimatePresence>
@@ -207,18 +264,16 @@ export function DoctorsScreen() {
             </div>
           </TabsContent>
 
-          {/* APPOINTMENTS TAB */}
           <TabsContent value="appointments" className="mt-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-foreground">Your Appointments</h3>
-              <span className="text-xs text-muted-foreground">{mockAppointments.filter(a => a.status === 'upcoming').length} upcoming</span>
+              <span className="text-xs text-muted-foreground">{displayedAppointments.filter(a => a.status === 'upcoming').length} upcoming</span>
             </div>
 
-            {/* Upcoming */}
-            {mockAppointments.filter(a => a.status === 'upcoming').length > 0 && (
+            {displayedAppointments.filter(a => a.status === 'upcoming').length > 0 && (
               <div className="space-y-3">
                 <p className="text-xs font-semibold text-primary">📅 Upcoming</p>
-                {mockAppointments.filter(a => a.status === 'upcoming').map(apt => (
+                {displayedAppointments.filter(a => a.status === 'upcoming').map(apt => (
                   <Card key={apt.id} className="p-4 bg-card border-0 shadow-md rounded-2xl">
                     <div className="flex items-start gap-3">
                       <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-2xl">👩‍⚕️</div>
@@ -237,7 +292,16 @@ export function DoctorsScreen() {
                     </div>
                     <div className="flex gap-2 mt-3">
                       <Button variant="outline" size="sm" className="flex-1 rounded-xl" onClick={() => toast.info('Reschedule coming soon')}>Reschedule</Button>
-                      <Button size="sm" className="flex-1 rounded-xl" onClick={() => toast.success('Joining call...')}>
+                      <Button size="sm" className="flex-1 rounded-xl" onClick={() => setActiveCall({
+                        id: String(apt.id),
+                        doctorId: apt.doctorId || '1',
+                        doctorName: apt.doctor,
+                        specialty: apt.specialty,
+                        date: apt.date,
+                        time: apt.time,
+                        type: apt.type,
+                        fee: apt.fee
+                      })}>
                         <Phone className="w-3.5 h-3.5 mr-1" />Join
                       </Button>
                     </div>
@@ -246,11 +310,10 @@ export function DoctorsScreen() {
               </div>
             )}
 
-            {/* Completed */}
-            {mockAppointments.filter(a => a.status === 'completed').length > 0 && (
+            {displayedAppointments.filter(a => a.status === 'completed').length > 0 && (
               <div className="space-y-3">
                 <p className="text-xs font-semibold text-muted-foreground">✅ Completed</p>
-                {mockAppointments.filter(a => a.status === 'completed').map(apt => (
+                {displayedAppointments.filter(a => a.status === 'completed').map(apt => (
                   <Card key={apt.id} className="p-4 bg-card border-0 shadow-sm rounded-2xl opacity-80">
                     <div className="flex items-start gap-3">
                       <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-xl">👩‍⚕️</div>
@@ -272,7 +335,7 @@ export function DoctorsScreen() {
               </div>
             )}
 
-            {mockAppointments.length === 0 && (
+            {displayedAppointments.length === 0 && (
               <div className="text-center py-12">
                 <CalendarCheck className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
                 <h3 className="font-bold text-foreground mb-2">No appointments yet</h3>
@@ -282,7 +345,6 @@ export function DoctorsScreen() {
             )}
           </TabsContent>
 
-          {/* PRESCRIPTIONS TAB */}
           <TabsContent value="prescriptions" className="mt-5 space-y-4">
             <h3 className="font-bold text-foreground">Your Prescriptions</h3>
             {mockPrescriptions.map(rx => (
@@ -321,7 +383,6 @@ export function DoctorsScreen() {
             ))}
           </TabsContent>
 
-          {/* MEDICINES TAB */}
           <TabsContent value="medicines" className="mt-5 space-y-4">
             <h3 className="font-bold text-foreground">Buy Medicines</h3>
             <Card className="p-4 bg-gradient-to-br from-primary/10 to-secondary/10 border-0 rounded-2xl">
@@ -354,6 +415,7 @@ export function DoctorsScreen() {
         </Tabs>
       </div>
       {bookingDoctor && <BookingModal doctor={bookingDoctor} onClose={() => setBookingDoctor(null)} />}
+      {activeCall && <TelemedicineOverlay appointment={activeCall} onClose={() => setActiveCall(null)} />}
     </div>
   );
 }

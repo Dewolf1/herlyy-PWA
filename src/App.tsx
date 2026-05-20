@@ -21,23 +21,55 @@ import { ProgressChartsScreen } from './components/ProgressChartsScreen';
 import { CycleIntelligenceDashboard } from './components/CycleIntelligenceDashboard';
 import { AppTutorial } from './components/AppTutorial';
 import { BottomNav } from './components/BottomNav';
-import { AppProvider, useApp } from './contexts/AppContext';
+import { AppProvider, HealthProfile, useApp } from './contexts/AppContext';
 import { Toaster } from '@/components/ui/sonner';
+import { useFirebaseMessaging } from './hooks/useFirebaseMessaging';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from './lib/firebase';
+import { syncService } from './services/syncService';
 import './styles/globals.css';
 
 type AppFlow = 'splash' | 'onboarding' | 'auth' | 'questionnaire' | 'app';
 type AppScreen = 'home' | 'assessment' | 'tracker' | 'weight' | 'ai' | 'plans' | 'reports' | 'subscription' | 'profile' | 'doctors' | 'community' | 'lifestyle' | 'progress' | 'medications' | 'intelligence';
 
 function AppContent() {
-  const { isAuthenticated, user, setHealthProfile, clearData } = useApp();
+  const { isAuthenticated, user, setUser, setHealthProfile, restoreData, clearData } = useApp();
   const [flow, setFlow] = useState<AppFlow>('splash');
   const [activeScreen, setActiveScreen] = useState<AppScreen>('home');
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
+  useFirebaseMessaging(user?.uid);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!firebaseUser) return;
+
+      const appUser = {
+        name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+        email: firebaseUser.email || '',
+        avatar: firebaseUser.photoURL || undefined,
+        joinDate: firebaseUser.metadata.creationTime || new Date().toISOString(),
+        uid: firebaseUser.uid,
+      };
+
+      setUser(appUser);
+      try {
+        const cloudData = await syncService.syncFromCloud(firebaseUser.uid);
+        if (cloudData) restoreData(cloudData);
+      } catch (error) {
+        console.error('Failed to restore session data', error);
+      }
+    });
+
+    return unsubscribe;
+    // AppContext action references are stable enough for this auth bootstrap, but not memoized.
+    // Re-subscribing on every render would repeatedly restore the same Firebase session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const seen = localStorage.getItem('sakhi_onboarding_seen');
@@ -111,7 +143,7 @@ function AppContent() {
     setFlow('app');
   };
 
-  const handleQuestionnaireComplete = (profile: any) => {
+  const handleQuestionnaireComplete = (profile: HealthProfile) => {
     setHealthProfile(profile);
     localStorage.setItem('sakhi_questionnaire_done', 'true');
     // Show tutorial for new users

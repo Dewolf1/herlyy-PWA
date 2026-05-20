@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "firebase deploy --only firestore:rules,storage": "pcos-app-e0cd6"
+  },
+  "targets": {},
+  "etags": {}
+}

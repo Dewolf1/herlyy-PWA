@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { TopBar } from './TopBar';
 import { getCurrentCycleInfo, getCycleHistory } from '../services/cycleService';
 import { getPhaseInfo, getHormoneIntelligence } from '../services/hormoneEngine';
+import { fetchAiChatResponse } from '../services/aiService';
 
 const fallbackResponses: Record<string, string> = {
   diet: 'For PCOS management, focus on a low-GI diet with plenty of vegetables, lean proteins, and healthy fats. 🥗',
@@ -109,46 +110,6 @@ export function AIChatScreen() {
     ? ['✨ Optimal wellness', '🥗 Balance hormones', '💪 Strength training', '🌟 Fertility insights']
     : ['🍩 Managing cravings', '😴 Better sleep', '🧘‍♀️ PMS relief', '🌙 Luteal self-care'];
 
-  const callGeminiModel = async (model: string, apiKey: string, body: object): Promise<Response> => {
-    return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-  };
-
-  const fetchGeminiResponse = async (userInput: string, prefixContext: string): Promise<string> => {
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-    if (!apiKey) return "API Key is missing. Please check your configuration.";
-
-    const historyStr = chatMessages.map(m => `${m.sender === 'ai' ? 'Herlyy' : 'User'}: ${m.text}`).join('\n');
-    const finalPrompt = `Previous Conversation:\n${historyStr}\n\nUser: ${userInput}`;
-    const requestBody = {
-      systemInstruction: {
-        parts: [{ text: `You are Herlyy AI, a warm, supportive, and knowledgeable PCOS wellness companion. Here is the user's current health context to guide your response: ${prefixContext}. Keep responses concise, empathetic, and use emojis like 🌸, 🥗, 💪, 🧘‍♀️.` }]
-      },
-      contents: [{ role: 'user', parts: [{ text: finalPrompt }] }]
-    };
-
-    const models = ['gemini-2.0-flash', 'gemini-2.5-flash'];
-
-    for (const model of models) {
-      try {
-        const response = await callGeminiModel(model, apiKey, requestBody);
-        if (response.ok) {
-          const data = await response.json();
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return text;
-        }
-        console.warn(`Model ${model} failed (${response.status}), trying next...`);
-      } catch (e) {
-        console.warn(`Model ${model} threw error:`, e);
-      }
-    }
-
-    return "Network failure: Unable to connect to the AI. Please try again later.";
-  };
-
   const handleSend = async () => {
     if (!input.trim() || isTyping) return;
     addChatMessage({ text: input, sender: 'user' });
@@ -164,7 +125,18 @@ export function AIChatScreen() {
     }
     if (uniqueSymptoms.length > 0) prefixContext += `Recent symptoms: ${uniqueSymptoms.join(', ')}.`;
 
-    const aiResponse = await fetchGeminiResponse(userInput, prefixContext);
+    let aiResponse: string;
+    try {
+      aiResponse = await fetchAiChatResponse({
+        userInput,
+        prefixContext,
+        history: chatMessages.map(({ sender, text }) => ({ sender, text })),
+      });
+    } catch (error) {
+      console.error('AI backend error:', error);
+      toast.warning('AI service unavailable, showing saved guidance.');
+      aiResponse = getFallbackResponse(userInput);
+    }
     addChatMessage({ text: aiResponse, sender: 'ai' });
     setIsTyping(false);
   };

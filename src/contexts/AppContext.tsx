@@ -83,7 +83,26 @@ export interface HealthReport {
   type: 'blood' | 'ultrasound';
   name: string;
   date: string;
-  data: any;
+  data?: Record<string, unknown>;
+  fileName?: string;
+  fileUrl?: string;
+  storagePath?: string;
+  contentType?: string;
+  size?: number;
+}
+
+export interface Appointment {
+  id: string;
+  doctorId: string;
+  doctorName: string;
+  specialty: string;
+  location: string;
+  fee: string;
+  date: string;
+  time: string;
+  type: 'video' | 'audio' | 'clinic';
+  status: 'upcoming' | 'completed' | 'cancelled';
+  createdAt: string;
 }
 
 export interface Assessment {
@@ -99,6 +118,26 @@ export interface HabitCompletionEntry {
   habitId: string;
   date: string;
   completed: boolean;
+}
+
+export interface UserHabit {
+  id: string;
+  label: string;
+  iconName: string;
+  streak: number;
+  createdAt: string;
+  isCustom: boolean;
+}
+
+export interface DailyWellnessEntry {
+  date: string;
+  steps: number;
+  calories: number;
+  waterCups: number;
+  sleepHours: number;
+  mealsEaten: number;
+  mood: string | null;
+  journalEntry: string;
 }
 
 interface AppSettings {
@@ -131,6 +170,9 @@ interface AppContextType {
   reports: HealthReport[];
   addReport: (report: HealthReport) => void;
   deleteReport: (id: string) => void;
+  appointments: Appointment[];
+  addAppointment: (appointment: Appointment) => void;
+  setAppointments: (appointments: Appointment[]) => void;
   assessments: Assessment[];
   saveAssessment: (assessment: Assessment) => void;
   getLatestAssessment: () => Assessment | undefined;
@@ -149,6 +191,14 @@ interface AppContextType {
   habitCompletions: HabitCompletionEntry[];
   addHabitCompletion: (entry: HabitCompletionEntry) => void;
   getHabitCompletions: () => HabitCompletionEntry[];
+  toggleHabitCompletion: (habitId: string, date: string) => void;
+  userHabits: UserHabit[];
+  addUserHabit: (habit: UserHabit) => void;
+  updateUserHabit: (id: string, update: Partial<UserHabit>) => void;
+  wellnessEntries: DailyWellnessEntry[];
+  updateWellnessEntry: (date: string, update: Partial<DailyWellnessEntry>) => void;
+  getWellnessEntry: (date: string) => DailyWellnessEntry | undefined;
+  getTodayEntry: () => DailyWellnessEntry & { completedHabits: string[] };
   periodConfirmations: PeriodConfirmation[];
   addPeriodConfirmation: (entry: PeriodConfirmation) => void;
   getPendingConfirmation: () => PeriodConfirmation | undefined;
@@ -180,6 +230,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   ]);
   const [reports, setReports] = useState<HealthReport[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [settings, setSettings] = useState<AppSettings>({
     darkMode: false,
@@ -194,6 +245,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [symptomEntries, setSymptomEntries] = useState<SymptomEntry[]>([]);
   const [insights, setInsights] = useState<InsightEntry[]>([]);
   const [habitCompletions, setHabitCompletions] = useState<HabitCompletionEntry[]>([]);
+  const [userHabits, setUserHabits] = useState<UserHabit[]>([
+    { id: '1', label: 'Morning walk', iconName: 'footprints', streak: 5, createdAt: new Date().toISOString(), isCustom: false },
+    { id: '2', label: 'Take supplements', iconName: 'leaf', streak: 12, createdAt: new Date().toISOString(), isCustom: false },
+    { id: '3', label: 'No sugar', iconName: 'apple', streak: 3, createdAt: new Date().toISOString(), isCustom: false },
+    { id: '4', label: 'Read 15 min', iconName: 'book', streak: 8, createdAt: new Date().toISOString(), isCustom: false },
+    { id: '5', label: 'Skincare routine', iconName: 'star', streak: 14, createdAt: new Date().toISOString(), isCustom: false },
+    { id: '6', label: 'Drink green tea', iconName: 'leaf', streak: 7, createdAt: new Date().toISOString(), isCustom: false },
+  ]);
+  const [wellnessEntries, setWellnessEntries] = useState<DailyWellnessEntry[]>([]);
   const [periodConfirmations, setPeriodConfirmations] = useState<PeriodConfirmation[]>([]);
 
   useEffect(() => {
@@ -206,6 +266,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (data.weightEntries) setWeightEntries(data.weightEntries);
         if (data.chatMessages) setChatMessages(data.chatMessages);
         if (data.reports) setReports(data.reports);
+        if (data.appointments) setAppointments(data.appointments);
         if (data.assessments) setAssessments(data.assessments);
         if (data.settings) setSettings(data.settings);
         if (data.subscriptionTier) setSubscriptionTier(data.subscriptionTier);
@@ -213,6 +274,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (data.symptomEntries) setSymptomEntries(data.symptomEntries);
         if (data.insights) setInsights(data.insights);
         if (data.habitCompletions) setHabitCompletions(data.habitCompletions);
+        if (data.userHabits) setUserHabits(data.userHabits);
+        if (data.wellnessEntries) setWellnessEntries(data.wellnessEntries);
         if (data.periodConfirmations) setPeriodConfirmations(data.periodConfirmations);
       } catch (error) {
         console.error('Error loading data:', error);
@@ -224,14 +287,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isRestoring.current) return;
-    const data = { user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile, symptomEntries, insights, habitCompletions, periodConfirmations };
+    const data = { user, cycleEntries, weightEntries, chatMessages, reports, appointments, assessments, settings, subscriptionTier, healthProfile, symptomEntries, insights, habitCompletions, periodConfirmations, userHabits, wellnessEntries };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     
     if (user?.uid) {
       const { user: _, ...syncData } = data;
       syncService.syncToCloud(user.uid, syncData).catch(err => console.error('Sync failed', err));
     }
-  }, [user, cycleEntries, weightEntries, chatMessages, reports, assessments, settings, subscriptionTier, healthProfile, symptomEntries, insights, habitCompletions, periodConfirmations]);
+  }, [user, cycleEntries, weightEntries, chatMessages, reports, appointments, assessments, settings, subscriptionTier, healthProfile, symptomEntries, insights, habitCompletions, periodConfirmations, userHabits, wellnessEntries]);
 
   const restoreData = (data: any) => {
     isRestoring.current = true;
@@ -239,6 +302,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (data.weightEntries) setWeightEntries(data.weightEntries);
     if (data.chatMessages) setChatMessages(data.chatMessages);
     if (data.reports) setReports(data.reports);
+    if (data.appointments) setAppointments(data.appointments);
     if (data.assessments) setAssessments(data.assessments);
     if (data.settings) setSettings(data.settings);
     if (data.subscriptionTier) setSubscriptionTier(data.subscriptionTier);
@@ -246,6 +310,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (data.symptomEntries) setSymptomEntries(data.symptomEntries);
     if (data.insights) setInsights(data.insights);
     if (data.habitCompletions) setHabitCompletions(data.habitCompletions);
+    if (data.userHabits) setUserHabits(data.userHabits);
+    if (data.wellnessEntries) setWellnessEntries(data.wellnessEntries);
     if (data.periodConfirmations) setPeriodConfirmations(data.periodConfirmations);
     
     setTimeout(() => {
@@ -269,6 +335,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     ]);
     setReports([]);
+    setAppointments([]);
     setAssessments([]);
     setSettings({
       darkMode: false,
@@ -283,6 +350,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSymptomEntries([]);
     setInsights([]);
     setHabitCompletions([]);
+    setUserHabits([
+      { id: '1', label: 'Morning walk', iconName: 'footprints', streak: 5, createdAt: new Date().toISOString(), isCustom: false },
+      { id: '2', label: 'Take supplements', iconName: 'leaf', streak: 12, createdAt: new Date().toISOString(), isCustom: false },
+      { id: '3', label: 'No sugar', iconName: 'apple', streak: 3, createdAt: new Date().toISOString(), isCustom: false },
+      { id: '4', label: 'Read 15 min', iconName: 'book', streak: 8, createdAt: new Date().toISOString(), isCustom: false },
+      { id: '5', label: 'Skincare routine', iconName: 'star', streak: 14, createdAt: new Date().toISOString(), isCustom: false },
+      { id: '6', label: 'Drink green tea', iconName: 'leaf', streak: 7, createdAt: new Date().toISOString(), isCustom: false },
+    ]);
+    setWellnessEntries([]);
     setPeriodConfirmations([]);
     localStorage.removeItem(STORAGE_KEY);
   };
@@ -334,6 +410,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const addReport = (report: HealthReport) => { setReports(prev => [report, ...prev]); };
   const deleteReport = (id: string) => { setReports(prev => prev.filter(r => r.id !== id)); };
+  const addAppointment = (appointment: Appointment) => {
+    setAppointments(prev => {
+      const filtered = prev.filter(a => a.id !== appointment.id);
+      return [appointment, ...filtered].sort((a, b) => new Date(`${a.date} ${a.time}`).getTime() - new Date(`${b.date} ${b.time}`).getTime());
+    });
+  };
 
   const saveAssessment = (assessment: Assessment) => { setAssessments(prev => [assessment, ...prev]); };
   const getLatestAssessment = () => assessments[0];
@@ -362,6 +444,66 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   };
   const getHabitCompletions = () => habitCompletions;
+
+  const toggleHabitCompletion = (habitId: string, date: string) => {
+    const isCompleted = habitCompletions.some(e => e.habitId === habitId && e.date === date);
+    
+    if (isCompleted) {
+      setHabitCompletions(prev => prev.filter(e => !(e.habitId === habitId && e.date === date)));
+      setUserHabits(prev => prev.map(h => h.id === habitId ? { ...h, streak: Math.max(0, h.streak - 1) } : h));
+    } else {
+      setHabitCompletions(prev => [...prev, { habitId, date, completed: true }]);
+      setUserHabits(prev => prev.map(h => h.id === habitId ? { ...h, streak: h.streak + 1 } : h));
+    }
+  };
+
+  const addUserHabit = (habit: UserHabit) => {
+    setUserHabits(prev => [...prev, habit]);
+  };
+
+  const updateUserHabit = (id: string, update: Partial<UserHabit>) => {
+    setUserHabits(prev => prev.map(h => h.id === id ? { ...h, ...update } : h));
+  };
+
+  const updateWellnessEntry = (date: string, update: Partial<DailyWellnessEntry>) => {
+    setWellnessEntries(prev => {
+      const existing = prev.find(e => e.date === date);
+      if (existing) {
+        return prev.map(e => e.date === date ? { ...e, ...update } : e);
+      }
+      return [...prev, {
+        date,
+        steps: 0,
+        calories: 0,
+        waterCups: 0,
+        sleepHours: 0,
+        mealsEaten: 0,
+        mood: null,
+        journalEntry: '',
+        ...update
+      }];
+    });
+  };
+
+  const getWellnessEntry = (date: string) => wellnessEntries.find(e => e.date === date);
+
+  const getTodayEntry = () => {
+    const today = new Date().toISOString().split('T')[0];
+    const wellness = wellnessEntries.find(e => e.date === today) || {
+      date: today,
+      steps: 0,
+      calories: 0,
+      waterCups: 0,
+      sleepHours: 0,
+      mealsEaten: 0,
+      mood: null,
+      journalEntry: ''
+    };
+    const completedHabits = habitCompletions
+      .filter(e => e.date === today && e.completed)
+      .map(e => e.habitId);
+    return { ...wellness, completedHabits };
+  };
 
   const addPeriodConfirmation = (entry: PeriodConfirmation) => {
     setPeriodConfirmations(prev => {
@@ -400,13 +542,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       weightEntries, addWeightEntry, deleteWeightEntry,
       chatMessages, addChatMessage, toggleSaveMessage,
       reports, addReport, deleteReport,
+      appointments, addAppointment, setAppointments,
       assessments, saveAssessment, getLatestAssessment,
       settings, updateSettings,
       subscriptionTier, setSubscriptionTier,
       healthProfile, setHealthProfile,
       symptomEntries, addSymptomEntry, getSymptomEntries,
       insights, addInsight, getInsights,
-      habitCompletions, addHabitCompletion, getHabitCompletions,
+      habitCompletions, addHabitCompletion, getHabitCompletions, toggleHabitCompletion,
+      userHabits, addUserHabit, updateUserHabit,
+      wellnessEntries, updateWellnessEntry, getWellnessEntry, getTodayEntry,
       periodConfirmations, addPeriodConfirmation, getPendingConfirmation,
       getStats,
       restoreData,
