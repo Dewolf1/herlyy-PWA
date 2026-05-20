@@ -4,9 +4,11 @@ import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Calendar, Clock, Phone, MapPin, Star, CheckCircle, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
+import { useApp } from '../contexts/AppContext';
+import { bookAppointment } from '../services/bookingService';
 
 interface Doctor {
-  id: number;
+  id: number | string;
   name: string;
   specialty: string;
   experience: string;
@@ -60,15 +62,32 @@ function getNextDays(count: number) {
 }
 
 export function BookingModal({ doctor, onClose }: Props) {
+  const { user, addAppointment } = useApp();
   const [step, setStep] = useState<'schedule' | 'confirm' | 'success'>('schedule');
   const [selectedDate, setSelectedDate] = useState(getNextDays(7)[0].date);
   const [selectedTime, setSelectedTime] = useState('');
   const [selectedType, setSelectedType] = useState('video');
   const days = getNextDays(7);
 
-  const handleConfirm = () => {
-    setStep('success');
-    toast.success('Appointment booked successfully! 🎉');
+  const handleConfirm = async () => {
+    try {
+      const appointment = await bookAppointment(user?.uid || '', {
+        doctorId: String(doctor.id),
+        doctorName: doctor.name,
+        specialty: doctor.specialty,
+        location: doctor.location,
+        fee: doctor.fee,
+        date: selectedDate,
+        time: selectedTime,
+        type: selectedType as 'video' | 'audio' | 'clinic',
+      });
+      addAppointment(appointment);
+      setStep('success');
+      toast.success('Appointment booked successfully! 🎉');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Booking failed';
+      toast.error(message);
+    }
   };
 
   const selectedDay = days.find(d => d.date === selectedDate);
@@ -110,7 +129,7 @@ export function BookingModal({ doctor, onClose }: Props) {
             </div>
           </div>
 
-          <div className="p-6">
+          <div className="p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
             {step === 'schedule' && (
               <div className="space-y-5">
                 {/* Consultation Type */}

@@ -17,13 +17,19 @@ const moodEmojis = [
 const symptomOptions = ['Cramps', 'Bloating', 'Headache', 'Fatigue', 'Acne', 'Breast tenderness', 'Back pain', 'Cravings'];
 
 export function CycleTrackerScreen() {
-  const { cycleEntries, addCycleEntry, getCycleEntry, getStats } = useApp();
+  const { cycleEntries, addCycleEntry, getCycleEntry, getStats, getSymptomEntries, addSymptomEntry } = useApp();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedMood, setSelectedMood] = useState('');
   const [weight, setWeight] = useState('');
   const [isPeriod, setIsPeriod] = useState(false);
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
+  const [cramps, setCramps] = useState(0);
+  const [cravings, setCravings] = useState(false);
+  const [sleepHours, setSleepHours] = useState(8);
+  const [stressLevel, setStressLevel] = useState(0);
+  const [acne, setAcne] = useState(false);
+  const [energyLevel, setEnergyLevel] = useState(0);
   const [notes, setNotes] = useState('');
   const [open, setOpen] = useState(false);
   const stats = getStats();
@@ -43,6 +49,8 @@ export function CycleTrackerScreen() {
     const dateStr = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     setSelectedDate(dateStr);
     const entry = getCycleEntry(dateStr);
+    const symptomEntry = getSymptomEntries().find(e => e.date === dateStr);
+
     if (entry) {
       setSelectedMood(entry.mood || '');
       setWeight(entry.weight?.toString() || '');
@@ -51,6 +59,17 @@ export function CycleTrackerScreen() {
       setNotes(entry.notes || '');
     } else {
       setSelectedMood(''); setWeight(''); setIsPeriod(false); setSelectedSymptoms([]); setNotes('');
+    }
+
+    if (symptomEntry) {
+      setCramps(symptomEntry.cramps || 0);
+      setCravings(symptomEntry.cravings || false);
+      setSleepHours(symptomEntry.sleepHours || 8);
+      setStressLevel(symptomEntry.stressLevel || 0);
+      setAcne(symptomEntry.acne || false);
+      setEnergyLevel(symptomEntry.energyLevel || 0);
+    } else {
+      setCramps(0); setCravings(false); setSleepHours(8); setStressLevel(0); setAcne(false); setEnergyLevel(0);
     }
     setOpen(true);
   };
@@ -64,6 +83,24 @@ export function CycleTrackerScreen() {
       symptoms: selectedSymptoms.length > 0 ? selectedSymptoms : undefined,
       notes: notes || undefined,
     });
+
+    const dateObj = new Date(selectedDate);
+    const prevPeriods = cycleEntries.filter(e => e.isPeriod && new Date(e.date) <= dateObj).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const cycleDay = prevPeriods.length > 0 ? Math.floor((dateObj.getTime() - new Date(prevPeriods[0].date).getTime()) / (1000 * 60 * 60 * 24)) + 1 : 1;
+
+    addSymptomEntry({
+      id: selectedDate,
+      date: selectedDate,
+      cycleDay,
+      mood: selectedMood || undefined,
+      cramps,
+      cravings,
+      sleepHours,
+      stressLevel,
+      acne,
+      energyLevel,
+    });
+
     toast.success('Entry saved! 🌸');
     setOpen(false);
   };
@@ -232,8 +269,17 @@ export function CycleTrackerScreen() {
           const today = new Date().toISOString().split('T')[0];
           setSelectedDate(today);
           const entry = getCycleEntry(today);
+          const symptomEntry = getSymptomEntries().find(e => e.date === today);
+
           if (entry) { setSelectedMood(entry.mood || ''); setWeight(entry.weight?.toString() || ''); setIsPeriod(entry.isPeriod); setSelectedSymptoms(entry.symptoms || []); setNotes(entry.notes || ''); }
           else { setSelectedMood(''); setWeight(''); setIsPeriod(false); setSelectedSymptoms([]); setNotes(''); }
+
+          if (symptomEntry) {
+            setCramps(symptomEntry.cramps || 0); setCravings(symptomEntry.cravings || false); setSleepHours(symptomEntry.sleepHours || 8);
+            setStressLevel(symptomEntry.stressLevel || 0); setAcne(symptomEntry.acne || false); setEnergyLevel(symptomEntry.energyLevel || 0);
+          } else {
+            setCramps(0); setCravings(false); setSleepHours(8); setStressLevel(0); setAcne(false); setEnergyLevel(0);
+          }
           setOpen(true);
         }}
         className="fixed bottom-28 right-6 w-14 h-14 rounded-full bg-gradient-to-br from-primary to-accent shadow-lg flex items-center justify-center text-primary-foreground z-50"
@@ -250,7 +296,7 @@ export function CycleTrackerScreen() {
             <motion.div initial={{ opacity: 0, y: 100 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 100 }}
               transition={{ type: 'spring', damping: 25 }}
               className="fixed inset-x-0 bottom-0 z-[201] max-w-md mx-auto">
-              <div className="bg-card rounded-t-[2.5rem] p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+              <div className="bg-card rounded-t-[2.5rem] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl max-h-[85vh] overflow-y-auto">
                 <div className="flex items-center justify-between mb-5">
                   <div>
                     <h3 className="text-lg font-bold text-foreground">Log Entry</h3>
@@ -299,7 +345,7 @@ export function CycleTrackerScreen() {
 
                   {/* Symptoms */}
                   <div>
-                    <Label className="text-sm font-bold text-foreground mb-3 block">Symptoms</Label>
+                    <Label className="text-sm font-bold text-foreground mb-3 block">General Symptoms</Label>
                     <div className="flex flex-wrap gap-2">
                       {symptomOptions.map(s => (
                         <motion.button key={s} whileTap={{ scale: 0.9 }}
@@ -309,6 +355,52 @@ export function CycleTrackerScreen() {
                           {s}
                         </motion.button>
                       ))}
+                    </div>
+                  </div>
+
+                  {/* Detailed Symptoms */}
+                  <div className="space-y-4 pt-4 border-t border-border">
+                    <Label className="text-sm font-bold text-foreground">Detailed Logging</Label>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      {/* Cramps */}
+                      <div className="bg-muted/30 p-3 rounded-2xl">
+                        <Label className="text-xs font-semibold mb-2 block">Cramps (1-5)</Label>
+                        <input type="range" min="0" max="5" value={cramps} onChange={e => setCramps(parseInt(e.target.value))} className="w-full accent-primary" />
+                        <div className="text-[10px] text-muted-foreground text-center mt-1">{cramps === 0 ? 'None' : cramps}</div>
+                      </div>
+                      
+                      {/* Stress Level */}
+                      <div className="bg-muted/30 p-3 rounded-2xl">
+                        <Label className="text-xs font-semibold mb-2 block">Stress (1-5)</Label>
+                        <input type="range" min="0" max="5" value={stressLevel} onChange={e => setStressLevel(parseInt(e.target.value))} className="w-full accent-primary" />
+                        <div className="text-[10px] text-muted-foreground text-center mt-1">{stressLevel === 0 ? 'None' : stressLevel}</div>
+                      </div>
+                      
+                      {/* Energy Level */}
+                      <div className="bg-muted/30 p-3 rounded-2xl">
+                        <Label className="text-xs font-semibold mb-2 block">Energy (1-5)</Label>
+                        <input type="range" min="0" max="5" value={energyLevel} onChange={e => setEnergyLevel(parseInt(e.target.value))} className="w-full accent-primary" />
+                        <div className="text-[10px] text-muted-foreground text-center mt-1">{energyLevel === 0 ? 'None' : energyLevel}</div>
+                      </div>
+
+                      {/* Sleep */}
+                      <div className="bg-muted/30 p-3 rounded-2xl flex flex-col justify-center">
+                        <Label className="text-xs font-semibold mb-2 block">Sleep (hrs)</Label>
+                        <Input type="number" min="0" max="24" value={sleepHours === 0 ? '' : sleepHours} onChange={e => setSleepHours(parseInt(e.target.value) || 0)} className="h-8 text-center bg-background" />
+                      </div>
+                    </div>
+
+                    {/* Toggles */}
+                    <div className="flex gap-3">
+                      <motion.button whileTap={{ scale: 0.95 }} onClick={() => setCravings(!cravings)}
+                        className={`flex-1 p-3 rounded-xl text-xs font-medium transition-colors ${cravings ? 'bg-accent/20 text-accent ring-1 ring-accent' : 'bg-muted/50 text-muted-foreground'}`}>
+                        🍩 Cravings
+                      </motion.button>
+                      <motion.button whileTap={{ scale: 0.95 }} onClick={() => setAcne(!acne)}
+                        className={`flex-1 p-3 rounded-xl text-xs font-medium transition-colors ${acne ? 'bg-primary/20 text-primary ring-1 ring-primary' : 'bg-muted/50 text-muted-foreground'}`}>
+                        🦠 Acne
+                      </motion.button>
                     </div>
                   </div>
 

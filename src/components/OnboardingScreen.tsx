@@ -7,8 +7,9 @@ interface OnboardingScreenProps { onComplete: () => void; }
 
 const slides = [
   { icon: '📅', title: 'Track Your Cycle Easily', description: 'Monitor your menstrual cycle, mood, and symptoms effortlessly with our intuitive calendar.', gradient: 'from-accent via-secondary to-accent' },
-  { icon: '✨', title: 'AI-Powered PCOS Insights', description: 'Get personalized insights and answers to your PCOS questions from our intelligent AI assistant.', gradient: 'from-primary via-primary/80 to-primary' },
-  { icon: '🥗', title: 'Personalized Diet & Lifestyle', description: 'Receive customized meal plans and workout routines designed specifically for managing PCOS.', gradient: 'from-secondary via-secondary/80 to-secondary' },
+  { icon: '🧬', title: 'Hormone Intelligence', description: 'See your estrogen, progesterone, and LH curves in real-time. Get predicted energy, mood, and fertility windows.', gradient: 'from-pink-500 via-purple-500 to-violet-500' },
+  { icon: '✨', title: 'AI-Powered PCOS Insights', description: 'Get personalized insights and answers to your PCOS questions from Herlyy, your intelligent AI assistant.', gradient: 'from-primary via-primary/80 to-primary' },
+  { icon: '🥗', title: 'Smart Habits & Lifestyle', description: 'Phase-aware daily habits, streak tracking, and personalized diet + exercise plans tailored to your cycle.', gradient: 'from-secondary via-secondary/80 to-secondary' },
 ];
 
 export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {

@@ -7,12 +7,27 @@ import { Card } from './ui/card';
 import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 import { Heart, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { auth } from '../lib/firebase';
+import {
+  createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  signInWithCredential,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  updateProfile,
+  User as FirebaseUser,
+} from 'firebase/auth';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import { Capacitor } from '@capacitor/core';
+import { syncService } from '../services/syncService';
 
 interface AuthScreenProps { onComplete: (isNewSignup?: boolean) => void; }
 type AuthView = 'login' | 'signup' | 'forgot';
 
 export function AuthScreen({ onComplete }: AuthScreenProps) {
-  const { setUser } = useApp();
+  const { setUser, restoreData } = useApp();
   const [view, setView] = useState<AuthView>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,27 +35,102 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const completeFirebaseSignIn = async (firebaseUser: FirebaseUser, isNewUser: boolean) => {
+    try {
+      const cloudData = await syncService.syncFromCloud(firebaseUser.uid);
+      if (cloudData) restoreData(cloudData);
+    } catch (err) {
+      console.error('Failed to restore from cloud', err);
+      toast.warning('Signed in, but cloud restore failed. Your local data is still available.');
+    }
+
+    const appUser = {
+      name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+      email: firebaseUser.email || '',
+      avatar: firebaseUser.photoURL || undefined,
+      joinDate: firebaseUser.metadata.creationTime || new Date().toISOString(),
+      uid: firebaseUser.uid,
+    };
+
+    setUser(appUser);
+    await syncService.ensureUserProfile(appUser);
+    onComplete(isNewUser);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    if (view === 'forgot') {
-      toast.success('Password reset link sent to your email!');
-      setView('login'); setIsLoading(false); return;
-    }
-    if (view === 'signup') {
-      if (!name.trim()) { toast.error('Please enter your name'); setIsLoading(false); return; }
-      setUser({ name, email, joinDate: new Date().toISOString() });
-      toast.success(`Welcome to Herlyy, ${name}! 🌸`);
-      setIsLoading(false);
-      onComplete(true);
-      return;
-    } else {
-      setUser({ name: email.split('@')[0], email, joinDate: new Date().toISOString() });
+    try {
+      if (view === 'forgot') {
+        if (!email.trim()) {
+          toast.error('Please enter your email address to reset your password');
+          setIsLoading(false);
+          return;
+        }
+        await sendPasswordResetEmail(auth, email);
+        toast.success('Password reset link sent to your email!');
+        setView('login');
+        return;
+      }
+
+      if (view === 'signup') {
+        if (!name.trim()) {
+          toast.error('Please enter your name');
+          return;
+        }
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(credential.user, { displayName: name.trim() });
+        toast.success(`Welcome to Herlyy, ${name.trim()}! 🌸`);
+        await completeFirebaseSignIn(credential.user, true);
+        return;
+      }
+
+      const credential = await signInWithEmailAndPassword(auth, email, password);
       toast.success('Welcome back! 🌸');
+      await completeFirebaseSignIn(credential.user, false);
+    } catch (error) {
+      console.error('Email auth error:', error);
+      const message = error instanceof Error ? error.message.replace('Firebase: ', '') : 'Authentication failed';
+      toast.error(message);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
-    onComplete(false);
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      setIsLoading(true);
+      let user;
+      let isNewUser = false;
+
+      if (Capacitor.isNativePlatform()) {
+        const result = await FirebaseAuthentication.signInWithGoogle();
+        if (result.credential?.idToken) {
+          const credential = GoogleAuthProvider.credential(result.credential.idToken);
+          const authResult = await signInWithCredential(auth, credential);
+          user = authResult.user;
+          const additionalInfo = getAdditionalUserInfo(authResult);
+          isNewUser = additionalInfo?.isNewUser ?? false;
+        } else {
+          throw new Error('No idToken from Google Sign In');
+        }
+      } else {
+        const provider = new GoogleAuthProvider();
+        const authResult = await signInWithPopup(auth, provider);
+        user = authResult.user;
+        const additionalInfo = getAdditionalUserInfo(authResult);
+        isNewUser = additionalInfo?.isNewUser ?? false;
+      }
+      
+      toast.success(`Welcome to Herlyy, ${user.displayName || 'Beautiful'}! 🌸`);
+      await completeFirebaseSignIn(user, isNewUser);
+
+    } catch (error) {
+      console.error('Google sign in error:', error);
+      toast.error('Failed to sign in with Google');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -110,6 +200,26 @@ export function AuthScreen({ onComplete }: AuthScreenProps) {
                 ) : (
                   <>{view === 'login' && 'Sign In'}{view === 'signup' && 'Create Account'}{view === 'forgot' && 'Send Reset Link'}</>
                 )}
+              </Button>
+              
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-muted" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+                </div>
+              </div>
+
+              <Button 
+                type="button" 
+                variant="outline" 
+                className="w-full rounded-xl h-12 text-base font-semibold bg-background" 
+                onClick={handleGoogleSignIn}
+                disabled={isLoading}
+              >
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5 mr-2" />
+                Google
               </Button>
             </form>
             <div className="mt-6 text-center">

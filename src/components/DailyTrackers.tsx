@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card } from './ui/card';
 import { Droplets, Moon, Apple, Plus, Minus, X, Check } from 'lucide-react';
+import { useApp } from '../contexts/AppContext';
 
 interface TrackerModalProps {
   open: boolean;
@@ -45,9 +46,24 @@ function TrackerModal({ open, onClose, title, icon, children }: TrackerModalProp
 }
 
 export function DailyTrackers() {
-  const [waterCups, setWaterCups] = useState(4);
-  const [sleepHours, setSleepHours] = useState(7.5);
-  const [mealsEaten, setMealsEaten] = useState(2);
+  const { getTodayEntry, updateWellnessEntry } = useApp();
+  const todayEntry = getTodayEntry();
+  
+  const waterCups = todayEntry.waterCups;
+  const sleepHours = todayEntry.sleepHours;
+  const mealsEaten = todayEntry.mealsEaten;
+
+  const setWaterCups = (val: number) => {
+    updateWellnessEntry(todayEntry.date, { waterCups: val });
+  };
+  const setSleepHours = (val: number) => {
+    updateWellnessEntry(todayEntry.date, { sleepHours: val });
+  };
+  const setMealsEaten = (val: number | ((prev: number) => number)) => {
+    const newVal = typeof val === 'function' ? val(mealsEaten) : val;
+    updateWellnessEntry(todayEntry.date, { mealsEaten: newVal });
+  };
+
   const [activeModal, setActiveModal] = useState<'water' | 'sleep' | 'meals' | null>(null);
 
   const waterGoal = 8;

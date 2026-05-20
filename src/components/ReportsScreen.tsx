@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Upload, FileText, Sparkles, Download, X, Loader2, TrendingUp, Printer, Share2 } from 'lucide-react';
+import { Upload, FileText, Sparkles, Download, TrendingUp, Printer, Loader2 } from 'lucide-react';
 import { TopBar } from './TopBar';
 import { toast } from 'sonner';
 import { useApp } from '../contexts/AppContext';
 import { downloadHealthReport, printHealthReport } from '../utils/exportHealthReport';
+import { uploadHealthReport } from '../services/reportService';
 
 const mockBloodTests = [
   { id: 1, name: 'Hormone Panel', date: 'Nov 1, 2024', metrics: [{ name: 'TSH', value: '2.5 mIU/L', status: 'normal', range: '0.5-5.0' }, { name: 'FSH', value: '6.8 mIU/mL', status: 'normal', range: '3.0-10.0' }, { name: 'LH', value: '12.4 mIU/mL', status: 'elevated', range: '2.0-10.0' }] },
@@ -24,8 +25,10 @@ const getStatusColor = (status: string) => {
 };
 
 export function ReportsScreen() {
-  const { user, cycleEntries, weightEntries, assessments, healthProfile, getStats } = useApp();
+  const { user, cycleEntries, weightEntries, assessments, healthProfile, reports, addReport, getStats } = useApp();
   const [activeTab, setActiveTab] = useState('blood');
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleExport = () => {
     const stats = getStats();
@@ -43,6 +46,31 @@ export function ReportsScreen() {
       cycleEntries, weightEntries, assessments, healthProfile, stats,
     });
   };
+
+  const handleFileUpload = async (file?: File) => {
+    if (!file) return;
+    if (!user?.uid) {
+      toast.error('Please sign in before uploading reports.');
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const report = await uploadHealthReport(user.uid, file);
+      addReport(report);
+      setActiveTab(report.type);
+      toast.success('Report uploaded securely.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Report upload failed';
+      toast.error(message);
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const uploadedBloodReports = reports.filter(report => report.type === 'blood');
+  const uploadedUltrasoundReports = reports.filter(report => report.type === 'ultrasound');
 
   return (
     <div className="pb-24">
@@ -66,12 +94,23 @@ export function ReportsScreen() {
           </div>
         </Card>
 
-        <Card onClick={() => toast.info('File upload coming soon! 📎')} className="p-6 rounded-3xl border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer">
+        <input
+          ref={fileInputRef}
+          type="file"
+          className="hidden"
+          accept=".pdf,image/png,image/jpeg,image/jpg"
+          onChange={(event) => handleFileUpload(event.target.files?.[0])}
+        />
+        <Card onClick={() => fileInputRef.current?.click()} className="p-6 rounded-3xl border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer">
           <div className="text-center">
-            <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3"><Upload className="w-8 h-8 text-primary" /></div>
+            <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3">
+              {isUploading ? <Loader2 className="w-8 h-8 text-primary animate-spin" /> : <Upload className="w-8 h-8 text-primary" />}
+            </div>
             <h4 className="mb-1 text-foreground font-medium">Upload New Report</h4>
             <p className="text-sm text-muted-foreground mb-4">PDF, JPG, PNG up to 10MB</p>
-            <Button className="rounded-full bg-primary hover:bg-primary/90">Choose File</Button>
+            <Button className="rounded-full bg-primary hover:bg-primary/90" disabled={isUploading}>
+              {isUploading ? 'Uploading...' : 'Choose File'}
+            </Button>
           </div>
         </Card>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -80,6 +119,27 @@ export function ReportsScreen() {
             <TabsTrigger value="ultrasound" className="rounded-xl">📊 Ultrasound</TabsTrigger>
           </TabsList>
           <TabsContent value="blood" className="mt-6 space-y-4">
+            {uploadedBloodReports.map(report => (
+              <Card key={report.id} className="p-5 rounded-3xl border-none shadow-sm">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <h4 className="text-foreground font-medium">{report.name}</h4>
+                      <p className="text-xs text-muted-foreground mt-1">{new Date(report.date).toLocaleDateString()}</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">{Math.round((report.size || 0) / 1024)} KB</p>
+                    </div>
+                  </div>
+                  {report.fileUrl && (
+                    <a href={report.fileUrl} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
+                      <Download className="w-5 h-5" />
+                    </a>
+                  )}
+                </div>
+              </Card>
+            ))}
             {mockBloodTests.map(report => (
               <Card key={report.id} className="p-5 rounded-3xl border-none shadow-sm">
                 <div className="flex items-start justify-between mb-4">
@@ -99,6 +159,27 @@ export function ReportsScreen() {
             ))}
           </TabsContent>
           <TabsContent value="ultrasound" className="mt-6 space-y-4">
+            {uploadedUltrasoundReports.map(report => (
+              <Card key={report.id} className="p-5 rounded-3xl border-none shadow-sm">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-secondary/20 flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-secondary" />
+                    </div>
+                    <div>
+                      <h4 className="text-foreground font-medium">{report.name}</h4>
+                      <p className="text-xs text-muted-foreground mt-1">{new Date(report.date).toLocaleDateString()}</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">{Math.round((report.size || 0) / 1024)} KB</p>
+                    </div>
+                  </div>
+                  {report.fileUrl && (
+                    <a href={report.fileUrl} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground">
+                      <Download className="w-5 h-5" />
+                    </a>
+                  )}
+                </div>
+              </Card>
+            ))}
             {mockUltrasound.map(report => (
               <Card key={report.id} className="p-5 rounded-3xl border-none shadow-sm">
                 <div className="flex items-start gap-3 mb-4"><div className="w-12 h-12 rounded-2xl bg-secondary/20 flex items-center justify-center"><FileText className="w-6 h-6 text-secondary" /></div>

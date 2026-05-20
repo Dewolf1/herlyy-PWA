@@ -15,7 +15,7 @@ const navItems = [
 export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
-      <div className="max-w-[400px] mx-auto px-4 pb-4" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+      <div className="max-w-[400px] mx-auto px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)' }}>
         <div data-tutorial="bottom-nav" className="pointer-events-auto rounded-[2rem] bg-card/95 backdrop-blur-xl border border-border/50 shadow-2xl mx-2"
           style={{ boxShadow: '0 -4px 30px hsl(var(--primary) / 0.12)' }}>
           <div className="flex items-end justify-around px-2 pt-2 pb-3">

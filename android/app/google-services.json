@@ -1,0 +1,90 @@
+{
+  "project_info": {
+    "project_number": "72666915946",
+    "project_id": "pcos-app-e0cd6",
+    "storage_bucket": "pcos-app-e0cd6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:72666915946:android:5e8684c827a160b7335613",
+        "android_client_info": {
+          "package_name": "com.herlyy.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "72666915946-d65o9drfmuroq1o9231k1tv0j67b72vj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.herlyy.app",
+            "certificate_hash": "63ae9d932912565caf98028d7adb6bdeba28c00c"
+          }
+        },
+        {
+          "client_id": "72666915946-rq9b48atdjec4e0rgh9dgkdmvjtv387a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGqY_tN2MVIR9AphOeSryuwIGe5I41Ejs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "72666915946-rq9b48atdjec4e0rgh9dgkdmvjtv387a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "72666915946-1mpqoneu6i2kov4ub6093498d3fhu81m.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.herlyy.app"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:72666915946:android:6a766ed3dfbd32a4335613",
+        "android_client_info": {
+          "package_name": "com.sakhi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "72666915946-rq9b48atdjec4e0rgh9dgkdmvjtv387a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGqY_tN2MVIR9AphOeSryuwIGe5I41Ejs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "72666915946-rq9b48atdjec4e0rgh9dgkdmvjtv387a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "72666915946-1mpqoneu6i2kov4ub6093498d3fhu81m.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.herlyy.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

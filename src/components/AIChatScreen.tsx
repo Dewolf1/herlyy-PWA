@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { Card } from './ui/card';
 import { Input } from './ui/input';
@@ -6,6 +6,9 @@ import { Send, Mic, Save } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
 import { TopBar } from './TopBar';
+import { getCurrentCycleInfo, getCycleHistory } from '../services/cycleService';
+import { getPhaseInfo, getHormoneIntelligence } from '../services/hormoneEngine';
+import { fetchAiChatResponse } from '../services/aiService';
 
 const fallbackResponses: Record<string, string> = {
   diet: 'For PCOS management, focus on a low-GI diet with plenty of vegetables, lean proteins, and healthy fats. 🥗',
@@ -18,11 +21,35 @@ const fallbackResponses: Record<string, string> = {
 };
 
 export function AIChatScreen() {
-  const { chatMessages, addChatMessage, toggleSaveMessage } = useApp();
+  const { chatMessages, addChatMessage, toggleSaveMessage, cycleEntries, healthProfile, symptomEntries } = useApp();
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [hasShownWelcome, setHasShownWelcome] = useState(false);
+
+  const currentInfo = getCurrentCycleInfo(cycleEntries, healthProfile);
+  const phaseInfo = currentInfo ? getPhaseInfo(currentInfo.phase) : null;
+
+  const cycleHistory = useMemo(() => getCycleHistory(cycleEntries), [cycleEntries]);
+  const avgCycleLength = useMemo(() => {
+    if (cycleHistory.length === 0) return 28;
+    return Math.round(cycleHistory.reduce((a, b) => a + b, 0) / cycleHistory.length);
+  }, [cycleHistory]);
+
+  const intelligence = useMemo(() => {
+    if (!currentInfo) return null;
+    return getHormoneIntelligence(currentInfo.cycleDay, avgCycleLength, cycleHistory, symptomEntries);
+  }, [currentInfo, avgCycleLength, cycleHistory, symptomEntries]);
+
+  const recentSymptoms = symptomEntries.slice(0, 3).flatMap(s => {
+    const symps = [];
+    if (s.cramps > 2) symps.push('cramps');
+    if (s.cravings) symps.push('cravings');
+    if (s.stressLevel > 3) symps.push('high stress');
+    if (s.acne) symps.push('acne');
+    return symps;
+  });
+  const uniqueSymptoms = [...new Set(recentSymptoms)];
 
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [chatMessages, isTyping]);
 
@@ -36,26 +63,87 @@ export function AIChatScreen() {
 
   const getFallbackResponse = (userInput: string): string => {
     const lower = userInput.toLowerCase();
-    for (const [key, response] of Object.entries(fallbackResponses)) {
-      if (key !== 'default' && lower.includes(key)) return response;
+    
+    let prefix = '';
+    if (currentInfo && phaseInfo && intelligence) {
+      const energyEmoji = '⚡'.repeat(intelligence.predictedEnergy);
+      const moodWord = intelligence.predictedMood >= 4 ? 'great' : intelligence.predictedMood >= 3 ? 'balanced' : 'fluctuating';
+
+      if (currentInfo.phase === 'menstrual') {
+        prefix = `You're on Day ${currentInfo.cycleDay} of your period (${intelligence.hormoneTrend} hormones). Predicted energy: ${energyEmoji}. `;
+      } else if (currentInfo.phase === 'follicular') {
+        prefix = `Follicular phase (Day ${currentInfo.cycleDay}), estrogen rising to ${intelligence.hormoneLevels.estrogen}%. Mood should feel ${moodWord}! `;
+      } else if (currentInfo.phase === 'ovulation') {
+        prefix = `Ovulation window! Peak estrogen at ${intelligence.hormoneLevels.estrogen}%, energy ${energyEmoji}. This is your power phase! `;
+      } else {
+        prefix = `Luteal phase (Day ${currentInfo.cycleDay}). Progesterone at ${intelligence.hormoneLevels.progesterone}%. `;
+        if (intelligence.daysUntilPeriod <= 5) {
+          prefix += `Period expected in ~${intelligence.daysUntilPeriod} days. `;
+        }
+      }
+    } else if (currentInfo && phaseInfo) {
+      prefix = `You're in your ${currentInfo.phase} phase (Day ${currentInfo.cycleDay}). `;
     }
-    return fallbackResponses.default;
+
+    if (uniqueSymptoms.length > 0 && Math.random() > 0.5) {
+      prefix += `I noticed you logged ${uniqueSymptoms.join(', ')} recently. `;
+    }
+
+    let response = fallbackResponses.default;
+    for (const [key, text] of Object.entries(fallbackResponses)) {
+      if (key !== 'default' && lower.includes(key)) {
+        response = text;
+        break;
+      }
+    }
+
+    if (lower.includes('hi') || lower.includes('hello')) return "Namaste! 🌸 How are you feeling today?";
+    
+    return prefix + response;
   };
+
+  const quickQuestions = currentInfo?.phase === 'menstrual' 
+    ? ['🥗 Diet for cramps', '🧘‍♀️ Restorative yoga', '💧 Hydration tips', '🩸 Period care tips']
+    : currentInfo?.phase === 'follicular'
+    ? ['💪 Best workouts', '🥗 High-energy foods', '📈 Goal setting', '🧠 Brain-boosting tips']
+    : currentInfo?.phase === 'ovulation'
+    ? ['✨ Optimal wellness', '🥗 Balance hormones', '💪 Strength training', '🌟 Fertility insights']
+    : ['🍩 Managing cravings', '😴 Better sleep', '🧘‍♀️ PMS relief', '🌙 Luteal self-care'];
 
   const handleSend = async () => {
     if (!input.trim() || isTyping) return;
     addChatMessage({ text: input, sender: 'user' });
     const userInput = input;
     setInput(''); setIsTyping(true);
-    setTimeout(() => {
-      addChatMessage({ text: getFallbackResponse(userInput), sender: 'ai' });
-      setIsTyping(false);
-    }, 1000 + Math.random() * 1500);
+    
+    let prefixContext = '';
+    if (currentInfo && phaseInfo) {
+      prefixContext = `User is in ${currentInfo.phase} phase (Day ${currentInfo.cycleDay}). `;
+      if (intelligence) {
+        prefixContext += `Predicted energy: ${intelligence.predictedEnergy}/5, Predicted mood: ${intelligence.predictedMood}/5, Hormone trend: ${intelligence.hormoneTrend}. `;
+      }
+    }
+    if (uniqueSymptoms.length > 0) prefixContext += `Recent symptoms: ${uniqueSymptoms.join(', ')}.`;
+
+    let aiResponse: string;
+    try {
+      aiResponse = await fetchAiChatResponse({
+        userInput,
+        prefixContext,
+        history: chatMessages.map(({ sender, text }) => ({ sender, text })),
+      });
+    } catch (error) {
+      console.error('AI backend error:', error);
+      toast.warning('AI service unavailable, showing saved guidance.');
+      aiResponse = getFallbackResponse(userInput);
+    }
+    addChatMessage({ text: aiResponse, sender: 'ai' });
+    setIsTyping(false);
   };
 
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-background via-muted to-background">
-      <TopBar title="Ask Herlyy AI" subtitle="Powered by AI ✨" rightContent={
+      <TopBar title="Herlyy" subtitle="Your Wellness Companion ✨" rightContent={
         <motion.div animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] }} transition={{ duration: 3, repeat: Infinity }}
           className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center"><span className="text-xl">✨</span></motion.div>
       } />
@@ -94,8 +182,8 @@ export function AIChatScreen() {
             </div></Card></div></div>
         )}
         {chatMessages.length <= 1 && !isTyping && (
-          <div className="px-2 mt-4"><p className="text-xs text-muted-foreground mb-3 px-2">Quick questions:</p>
-            <div className="flex flex-wrap gap-2">{['🥗 Indian PCOS diet', '💪 Best exercises', '🧘‍♀️ Yoga for PCOS', '⏰ Period tracking tips'].map(s => (
+          <div className="px-2 mt-4"><p className="text-xs text-muted-foreground mb-3 px-2">Quick questions for your phase:</p>
+            <div className="flex flex-wrap gap-2">{quickQuestions.map(s => (
               <button key={s} onClick={() => { const text = s.substring(2).trim(); addChatMessage({ text, sender: 'user' }); setIsTyping(true); setTimeout(() => { addChatMessage({ text: getFallbackResponse(text), sender: 'ai' }); setIsTyping(false); }, 1200); }}
                 className="px-4 py-2 rounded-full bg-primary/10 text-primary text-sm hover:bg-primary/20 transition-colors active:scale-95">{s}</button>
             ))}</div></div>
@@ -103,15 +191,15 @@ export function AIChatScreen() {
         <div ref={messagesEndRef} />
       </div>
       <div className="px-6 py-4 border-t border-border mb-20">
-        <div className="flex items-center gap-3">
+        <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex items-center gap-3">
           <div className="flex-1 relative">
-            <Input value={input} onChange={(e) => setInput(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && !isTyping && handleSend()}
+            <Input value={input} onChange={(e) => setInput(e.target.value)} 
               placeholder="Ask me anything about PCOS..." className="rounded-full border-none h-12 pr-12" disabled={isTyping} />
-            <button className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground disabled:opacity-50" disabled={isTyping}><Mic className="w-5 h-5" /></button>
+            <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground disabled:opacity-50" disabled={isTyping}><Mic className="w-5 h-5" /></button>
           </div>
-          <button onClick={handleSend} disabled={!input.trim() || isTyping}
+          <button type="submit" disabled={!input.trim() || isTyping}
             className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 disabled:opacity-50 active:scale-95 transition-all"><Send className="w-5 h-5" /></button>
-        </div>
+        </form>
       </div>
     </div>
   );

@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Check, Crown, Sparkles, Zap } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { useApp } from '../contexts/AppContext';
 import { toast } from 'sonner';
+import { startSubscriptionCheckout } from '../services/subscriptionService';
 
 const plans = [
   { id: 'free', name: 'Free', icon: '🌸', price: '₹0', period: 'forever', features: ['Basic cycle tracking', 'Mood logging', 'Limited AI queries (5/month)', 'Community access', 'Educational content'], highlighted: false },
@@ -13,18 +13,23 @@ const plans = [
 ];
 
 export function SubscriptionScreen() {
-  const { subscriptionTier, setSubscriptionTier } = useApp();
-  const [showPayment, setShowPayment] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState('');
+  const { user, subscriptionTier } = useApp();
+  const [loadingPlan, setLoadingPlan] = useState('');
 
-  const handleSubscribe = (planId: string) => {
+  const handleSubscribe = async (planId: string) => {
     if (planId === 'free') { toast.info('You are on the free plan'); return; }
     if (planId === subscriptionTier) { toast.info('Already subscribed'); return; }
-    setSelectedPlan(planId); setShowPayment(true);
-  };
 
-  const handlePayment = () => {
-    setTimeout(() => { setSubscriptionTier(selectedPlan as any); setShowPayment(false); toast.success(`Subscribed to ${selectedPlan}! 🎉`); }, 1500);
+    try {
+      setLoadingPlan(planId);
+      const checkoutUrl = await startSubscriptionCheckout(user?.uid || '', planId as 'pro' | 'premium');
+      window.location.href = checkoutUrl;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to start checkout';
+      toast.error(message);
+    } finally {
+      setLoadingPlan('');
+    }
   };
 
   return (
@@ -40,22 +45,13 @@ export function SubscriptionScreen() {
             {plan.badge && <div className="mb-4"><span className="inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full bg-primary text-primary-foreground"><Sparkles className="w-3 h-3" />{plan.badge}</span></div>}
             <div className="flex items-start justify-between mb-6"><div className="flex items-center gap-3"><div className="text-4xl">{plan.icon}</div><div><h3 className="text-foreground font-bold">{plan.name}</h3><div className="flex items-baseline gap-1 mt-1"><span className="text-2xl text-primary font-bold">{plan.price}</span><span className="text-sm text-muted-foreground">/{plan.period}</span></div></div></div></div>
             <ul className="space-y-3 mb-6">{plan.features.map((f, i) => <li key={i} className="flex items-start gap-2"><Check className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" /><span className="text-sm text-foreground">{f}</span></li>)}</ul>
-            <Button onClick={() => handleSubscribe(plan.id)} disabled={subscriptionTier === plan.id}
+            <Button onClick={() => handleSubscribe(plan.id)} disabled={subscriptionTier === plan.id || !!loadingPlan}
               className={`w-full rounded-2xl h-12 ${plan.highlighted ? 'bg-gradient-to-r from-primary to-secondary text-primary-foreground hover:opacity-90' : ''}`}>
-              {subscriptionTier === plan.id ? 'Current Plan' : 'Subscribe Now'}
+              {subscriptionTier === plan.id ? 'Current Plan' : loadingPlan === plan.id ? 'Opening checkout...' : 'Subscribe Now'}
             </Button>
           </Card>
         ))}
       </div>
-      <Dialog open={showPayment} onOpenChange={setShowPayment}>
-        <DialogContent className="rounded-3xl max-w-[90%]"><DialogHeader><DialogTitle>Complete Payment</DialogTitle></DialogHeader>
-          <div className="py-6 space-y-4">
-            <div className="text-center p-6 bg-muted/30 rounded-2xl"><p className="text-sm text-muted-foreground mb-2">Total Amount</p><h2 className="text-primary font-bold text-2xl">{selectedPlan === 'pro' ? '₹299' : '₹2,999'}</h2></div>
-            <Button onClick={handlePayment} className="w-full rounded-2xl bg-primary hover:bg-primary/90 h-12">Proceed to Pay</Button>
-            <p className="text-xs text-center text-muted-foreground">Secured by Razorpay • Your data is encrypted</p>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
